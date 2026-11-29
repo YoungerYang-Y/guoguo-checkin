@@ -92,18 +92,11 @@
     <text class="form-hint">体重与身高至少填一项；同成员同月只保留一条，未填项沿用上次数值</text>
   </view>
 
-  <!-- ===== 曲线 ===== -->
+  <!-- ===== 曲线：果果单独一张 ===== -->
   <view class="card">
     <view class="card-head">
       <text class="section-title">{{chartTitle}}</text>
       <text class="text-muted text-small">{{recordCount ? '共 ' + recordCount + ' 条记录' : '点圆点看数值'}}</text>
-    </view>
-    <view class="legend">
-      <view class="legend-item {{item.on ? '' : 'off'}}" wx:for="{{legend}}" wx:key="id"
-            data-id="{{item.id}}" hover-class="ui-hover" bindtap="toggleMember">
-        <view class="legend-dot" style="background:{{item.color}}"></view>
-        <text>{{item.name}}</text>
-      </view>
     </view>
 
     <view class="chart-box" wx:if="{{!chart.empty}}">
@@ -123,6 +116,40 @@
       <view class="empty-mark"></view>
       <text class="empty-title">{{metric === 'height' ? '还没有身高记录' : '还没有体重记录'}}</text>
       <text class="empty-desc">{{metric === 'height' ? '在上方选果果并填身高，就能看到生长曲线' : '在上方记一笔，曲线会自动连起来'}}</text>
+    </view>
+  </view>
+
+  <!-- ===== 曲线：爸爸妈妈合成一张，颜色区分（身高只有果果，故仅体重） ===== -->
+  <view class="card" wx:if="{{metric === 'weight'}}">
+    <view class="card-head">
+      <text class="section-title">{{chartTitle2}}</text>
+      <text class="text-muted text-small">{{recordCount2 ? '共 ' + recordCount2 + ' 条记录' : '点图例可隐藏'}}</text>
+    </view>
+    <view class="legend">
+      <view class="legend-item {{item.on ? '' : 'off'}}" wx:for="{{legend}}" wx:key="id"
+            data-id="{{item.id}}" hover-class="ui-hover" bindtap="toggleMember">
+        <view class="legend-dot" style="background:{{item.color}}"></view>
+        <text>{{item.name}}</text>
+      </view>
+    </view>
+
+    <view class="chart-box" wx:if="{{chart2 && !chart2.empty}}">
+      <view class="chart-aura"></view>
+      <view class="grid-line" wx:for="{{chart2.gridLines}}" wx:key="key" style="top:{{item.top}}"></view>
+      <text class="y-label" wx:for="{{chart2.yLabels}}" wx:key="key" style="top:{{item.top}}">{{item.text}}</text>
+      <view class="line-seg" wx:for="{{chart2.segments}}" wx:key="key"
+            style="left:{{item.left}};top:{{item.top}};width:{{item.width}};transform:{{item.rotate}};background:{{item.color}}"></view>
+      <view class="dot" wx:for="{{chart2.dots}}" wx:key="key"
+            style="left:{{item.left}};top:{{item.top}};background:{{item.color}}"
+            data-label="{{item.label}}" data-value="{{item.value}}" bindtap="onDotTap" hover-class="ui-hover"></view>
+      <text class="dot-value is-{{item.labelShift}}" wx:for="{{chart2.dots}}" wx:key="key" wx:if="{{item.showLabel}}"
+            style="left:{{item.left}};top:{{item.top}};color:{{item.color}}">{{item.value}}</text>
+      <text class="x-label" wx:for="{{chart2.xLabels}}" wx:key="key" style="left:{{item.left}}">{{item.text}}</text>
+    </view>
+    <view class="empty-block compact" wx:else>
+      <view class="empty-mark"></view>
+      <text class="empty-title">还没有爸爸妈妈的体重记录</text>
+      <text class="empty-desc">在上方把成员切到爸爸或妈妈，记一次体重就会出现在这里</text>
     </view>
   </view>
 

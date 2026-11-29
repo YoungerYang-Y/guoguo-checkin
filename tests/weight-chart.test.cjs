@@ -47,6 +47,34 @@ test('身高曲线：全部记录等间距铺开，13 条一条不落', () => {
   const spread = Math.max.apply(null, steps) - Math.min.apply(null, steps);
   assert.ok(spread < 0.3, '相邻点间距应相等，实际步长 ' + steps.map(s => s.toFixed(1)).join(','));
   assert.ok(xs[0] > 0 && xs[xs.length - 1] <= 620, '所有点应落在图表宽度内');
+  // 纵轴从 0 起
+  assert.equal(chart.yLabels[chart.yLabels.length - 1].text, '0', '身高曲线纵轴底部刻度应为 0');
+  assert.ok(Number(chart.yLabels[0].text) > 104.9, '顶部刻度应高于最大实测身高，最高点不贴边');
+});
+
+test('体重曲线：每个节点都标注数值', () => {
+  const { extra } = harness();
+  const chart = extra.weightCrossChart(['guoguo']);
+  assert.ok(chart.dots.every(d => d.showLabel), '每个节点都应标出数值');
+  assert.equal(chart.yLabels[chart.yLabels.length - 1].text, '0', '体重曲线纵轴底部刻度应为 0');
+  const maxV = Math.max.apply(null, chart.dots.map(d => d.value));
+  assert.ok(Number(chart.yLabels[0].text) > maxV, '顶部刻度应高于最大实测体重');
+});
+
+test('果果与爸爸妈妈分图：各自的轴与成员互不混入', () => {
+  const { extra } = harness();
+  const guoguo = extra.weightCrossChart(['guoguo']);
+  const parents = extra.weightCrossChart(['papa', 'mama']);
+  // vm 里产出的数组与本测试上下文的原型不同，用值比较而不是 deepEqual
+  assert.equal(guoguo.legend.length, 1, '果果图只应有一条线');
+  assert.equal(guoguo.legend[0].id, 'guoguo');
+  assert.equal(parents.legend.length, 2, '爸妈图应有两条线');
+  assert.equal(parents.legend.map(l => l.id).join(','), 'papa,mama');
+  assert.equal(new Set(parents.legend.map(l => l.color)).size, 2, '爸爸与妈妈颜色应不同');
+  assert.equal(guoguo.dots.length, 13, '果果图应含 13 条体重记录');
+  if (!parents.empty) {
+    assert.ok(parents.dots.every(d => /^爸爸 |^妈妈 /.test(d.label)), '爸妈图不应混入果果的点');
+  }
 });
 
 test('体重曲线：同样等间距，且不出现整月无数据的占位点', () => {

@@ -87,19 +87,21 @@ function buildLineChart(labels, series, connectGaps) {
   const values = [];
   series.forEach(s => s.points.forEach(p => { if (p.value !== null) values.push(p.value); }));
   if (!values.length) return { empty: true, segments: [], dots: [], yLabels: [], xLabels: [], gridLines: [], axisCount: 0 };
-  let min = Math.min.apply(null, values), max = Math.max.apply(null, values);
-  const span = Math.max(max - min, 2);
-  min = min - span * 0.12; max = max + span * 0.12;
+  // 纵轴固定从 0 起（不向下留白），顶部留 12% 余量避免最高点贴边
+  const rawMax = Math.max.apply(null, values);
+  const min = 0;
+  const max = rawMax > 0 ? rawMax * 1.12 : 2;
   const n = labels.length;
   const xStep = n > 1 ? (CHART.w - 70) / (n - 1) : 0;
   const px = i => CHART.padL + i * xStep;
   const py = v => CHART.padT + (max - v) / (max - min) * CHART.h;
 
-  // 数值标签排布：点多时按步长抽稀，其余点交替上下错位，相邻标签不打架
-  const stride = n > 14 ? Math.ceil(n / 14) : 1;
+  // 每个节点都标出数值；单序列按点序奇偶错位，多序列按序列错位，
+  // 保证相邻标签、以及同一 X 位置上的两条线不会压字
+  const multiSeries = series.length > 1;
 
   const segments = [], dots = [];
-  series.forEach(s => {
+  series.forEach((s, si) => {
     let prev = null;
     let lastIdx = -1;
     s.points.forEach((p, i) => { if (p.value !== null) lastIdx = i; });
@@ -112,8 +114,8 @@ function buildLineChart(labels, series, connectGaps) {
         color: s.color, value: p.value, label: s.name + ' ' + p.label,
         idx: i,
         isLast: i === lastIdx,
-        showLabel: i % stride === 0 || i === lastIdx,
-        labelShift: i % 2 === 0 ? 'up' : 'down',
+        showLabel: true,
+        labelShift: (multiSeries ? si : i) % 2 === 0 ? 'up' : 'down',
       });
       if (prev) {
         const dx = x - prev.x, dy = y - prev.y;
@@ -133,7 +135,7 @@ function buildLineChart(labels, series, connectGaps) {
   for (let i = 0; i <= 4; i++) {
     const v = max - (max - min) * i / 4;
     const top = (CHART.padT + CHART.h * i / 4).toFixed(1) + 'rpx';
-    yLabels.push({ key: 'y' + i, top, text: v.toFixed(1) });
+    yLabels.push({ key: 'y' + i, top, text: v % 1 === 0 ? v.toFixed(0) : v.toFixed(1) });
     gridLines.push({ key: 'g' + i, top });
   }
   const xLabels = labels.map((l, i) => ({ key: 'x' + i, left: px(i).toFixed(1) + 'rpx', text: l }));
@@ -168,7 +170,10 @@ function weightYearChart(year, visible) {
 // 每个记录点均匀铺开；不再用连续月份区间，避免几十个空月把点挤在两端
 function weightCrossChart(visible) {
   const all = getWeights().filter(w => !visible || visible.indexOf(w.member_id) >= 0);
-  if (!all.length) return Object.assign({ legend: [], labels: [] }, buildLineChart([], []));
+  const picked = MEMBERS.filter(mm => !visible || visible.indexOf(mm.id) >= 0);
+  // 图例按成员生成，无记录时也保留，用户才知道这张图代表谁
+  const legend = picked.map(mm => ({ id: mm.id, name: mm.name, color: mm.color }));
+  if (!all.length) return Object.assign({ legend, labels: [], ymList: [] }, buildLineChart([], []));
   const months = [], seen = {};
   all.forEach(w => {
     if (w.weight === null || w.weight === undefined) return;
@@ -178,7 +183,7 @@ function weightCrossChart(visible) {
   });
   months.sort();
   const labels = months.map(ymShort);
-  const series = MEMBERS.filter(mm => !visible || visible.indexOf(mm.id) >= 0).map(mm => ({
+  const series = picked.map(mm => ({
     id: mm.id, name: mm.name, color: mm.color,
     points: months.map(ym => {
       const r = all.find(w => w.member_id === mm.id && w.ym === ym);
@@ -188,7 +193,7 @@ function weightCrossChart(visible) {
   }));
   const chart = buildLineChart(labels, series);
   chart.xLabels = thinXLabels(chart.xLabels, months.length);
-  chart.legend = series.map(s => ({ id: s.id, name: s.name, color: s.color }));
+  chart.legend = legend;
   chart.monthCount = months.length;
   chart.ymList = months;
   return chart;

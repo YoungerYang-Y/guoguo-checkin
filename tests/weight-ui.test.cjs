@@ -9,6 +9,7 @@ test('体重页 A 方向改版：hero / 分组 / 防重 / 错误态 / 常驻数�
   const wxml = fs.readFileSync(path.join(root, 'pages/weight/weight.wxml'), 'utf8');
   const wxss = fs.readFileSync(path.join(root, 'pages/weight/weight.wxss'), 'utf8');
   const js = fs.readFileSync(path.join(root, 'pages/weight/weight.js'), 'utf8');
+  const extra = fs.readFileSync(path.join(root, 'utils/extra.js'), 'utf8');
   // 结构：hero + 两个语义分组
   assert.ok(wxml.includes('weight-hero'), '成长 hero 缺失');
   assert.ok(wxml.includes('hero.weight') && wxml.includes('hero.height'), 'hero 数值未绑定');
@@ -20,7 +21,10 @@ test('体重页 A 方向改版：hero / 分组 / 防重 / 错误态 / 常驻数�
   assert.ok(js.includes('buildHero()') && js.includes('clearError('), 'UI 状态方法缺失');
   // 图表：常驻数值 + 氛围层
   assert.ok(wxml.includes('dot-value') && wxml.includes('item.showLabel'), '曲线常驻数值缺失');
-  assert.ok(js.includes('showLabel'), '数值标记逻辑缺失');
+  // 数值标签的排布逻辑在图表构建器里，页面只负责渲染
+  assert.ok(extra.includes('showLabel: true') && extra.includes('labelShift'), '数值标记逻辑缺失');
+  // 曲线分两张：果果单独、爸爸妈妈合图
+  assert.ok(js.includes('PARENTS') && js.includes('chart2'), '果果与爸妈分图逻辑缺失');
   assert.ok(wxss.includes('.chart-aura'), '曲线氛围层缺失');
   // 触区：删除按钮 88rpx、图例 88rpx，全局 chip 接管胶囊
   const recDel = wxss.split('.rec-del')[1].split('}')[0];

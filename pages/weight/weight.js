@@ -1,6 +1,9 @@
 const extra = require('../../utils/extra.js');
 const D = require('../../utils/date.js');
 
+// 曲线分两张：果果单独一张，爸爸妈妈合成一张用颜色区分
+const PARENTS = ['papa', 'mama'];
+
 function toast(title) { try { wx.showToast({ title, icon: 'none' }); } catch (e) {} }
 
 Page({
@@ -20,7 +23,7 @@ Page({
     years: [],
     mode: 'cross',          // year 本年度 | cross 全部记录（默认，等间距铺开所有记录）
     metric: 'weight',       // weight | height
-    visible: ['guoguo', 'papa', 'mama'],
+    visible: PARENTS.slice(),   // 只管爸爸妈妈（果果曲线固定显示，不参与筛选）
     members: extra.MEMBERS,
     legend: [],
     monthKeys: [],
@@ -28,6 +31,9 @@ Page({
     monthIndex: 0,
     form: { ym: '', memberId: 'guoguo', weight: '', height: '', note: '' },
     chart: { empty: true, segments: [], dots: [], yLabels: [], xLabels: [], gridLines: [] },
+    chart2: { empty: true, segments: [], dots: [], yLabels: [], xLabels: [], gridLines: [] },
+    chartTitle2: '',
+    recordCount2: 0,
     chartTitle: '体重曲线',
     tableTitle: '逐月体重',
     table: [],
@@ -79,23 +85,22 @@ Page({
     const years = isHeight ? extra.heightYears() : extra.weightYears();
     let year = this.data.year;
     if (years.indexOf(year) < 0) year = years[years.length - 1];
-    let chart;
+    const mode = this.data.mode;
+    const parentIds = PARENTS.filter(id => this.data.visible.indexOf(id) >= 0);
+
+    // 果果单独一张；爸爸妈妈合成一张（不同颜色）。身高只有果果有记录。
+    let chart, chart2 = null;
     if (isHeight) {
-      chart = this.data.mode === 'year' ? extra.heightYearChart(year) : extra.heightCrossChart();
+      chart = mode === 'year' ? extra.heightYearChart(year) : extra.heightCrossChart();
     } else {
-      chart = this.data.mode === 'year'
-        ? extra.weightYearChart(year, this.data.visible)
-        : extra.weightCrossChart(this.data.visible);
-    }
-    // UI 增强：单序列（身高）每个点都标数值，靠 up/down 交替错位避免重叠；
-    // 多序列（体重三人）同一个 X 位置会叠多个标签，只保留每条线最后一点
-    if (chart && !chart.empty && chart.dots && chart.dots.length) {
-      const multi = (chart.legend || []).length > 1;
-      chart = Object.assign({}, chart, {
-        dots: chart.dots.map(d => Object.assign({}, d, {
-          showLabel: multi ? d.isLast : d.showLabel,
-        })),
-      });
+      chart = mode === 'year'
+        ? extra.weightYearChart(year, ['guoguo'])
+        : extra.weightCrossChart(['guoguo']);
+      if (parentIds.length) {
+        chart2 = mode === 'year'
+          ? extra.weightYearChart(year, parentIds)
+          : extra.weightCrossChart(parentIds);
+      }
     }
     const table = isHeight ? extra.heightTable(year) : extra.weightTable(year);
     const recent = extra.getWeights().slice()
@@ -112,17 +117,19 @@ Page({
         };
       });
     this.setData({
-      years, year, chart, table, recent,
+      years, year, chart, chart2, table, recent,
       hero: this.buildHero(),
       heightCompare: extra.heightYearCompare(),
       chartTitle: isHeight
-        ? (this.data.mode === 'year' ? year + ' 年果果身高曲线' : '果果身高成长曲线')
-        : (this.data.mode === 'year' ? year + ' 年体重曲线' : '体重成长曲线'),
+        ? (mode === 'year' ? year + ' 年果果身高曲线' : '果果身高曲线')
+        : (mode === 'year' ? year + ' 年果果体重曲线' : '果果体重曲线'),
+      chartTitle2: mode === 'year' ? year + ' 年爸爸妈妈体重曲线' : '爸爸妈妈体重曲线',
       recordCount: (chart && chart.ymList ? chart.ymList.length : 0),
+      recordCount2: (chart2 && chart2.ymList ? chart2.ymList.length : 0),
       tableTitle: isHeight ? year + ' 年果果逐月身高（cm）' : year + ' 年逐月体重（kg）',
-      legend: isHeight
-        ? [{ id: 'guoguo', name: '果果身高', color: '#EC5B8C', on: true }]
-        : extra.MEMBERS.map(m => Object.assign({}, m, { on: this.data.visible.indexOf(m.id) >= 0 })),
+      // 图例只服务爸爸妈妈那张图，果果单线不需要筛选
+      legend: isHeight ? [] : extra.MEMBERS.filter(m => m.id !== 'guoguo')
+        .map(m => Object.assign({}, m, { on: this.data.visible.indexOf(m.id) >= 0 })),
     });
   },
 
