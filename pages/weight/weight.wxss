@@ -141,17 +141,21 @@
   transform: translate(-50%, -50%);
   box-shadow: var(--sh-1);
 }
+/* 数值标签：等间距轴上点比较密，奇偶点分别向上/向下错位，相邻标签不打架 */
 .dot-value {
   position: absolute;
   transform: translate(-50%, -280%);
   font-size: var(--fs-caption);
   font-weight: 700;
-  padding: 2rpx 10rpx;
+  padding: 2rpx 6rpx;
   border-radius: var(--r-sm);
   background: var(--c-surface);
   white-space: nowrap;
   pointer-events: none;
+  font-feature-settings: "tnum"; font-variant-numeric: tabular-nums;
 }
+.dot-value.is-up { transform: translate(-50%, -280%); }
+.dot-value.is-down { transform: translate(-50%, 70%); }
 
 /* ---------- 逐月表格 ---------- */
 .w-table { margin-top: var(--sp-1); border-radius: var(--r-sm); overflow: hidden; }

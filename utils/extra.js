@@ -86,7 +86,7 @@ function weightTable(year) {
 function buildLineChart(labels, series, connectGaps) {
   const values = [];
   series.forEach(s => s.points.forEach(p => { if (p.value !== null) values.push(p.value); }));
-  if (!values.length) return { empty: true, segments: [], dots: [], yLabels: [], xLabels: [], gridLines: [] };
+  if (!values.length) return { empty: true, segments: [], dots: [], yLabels: [], xLabels: [], gridLines: [], axisCount: 0 };
   let min = Math.min.apply(null, values), max = Math.max.apply(null, values);
   const span = Math.max(max - min, 2);
   min = min - span * 0.12; max = max + span * 0.12;
@@ -95,9 +95,14 @@ function buildLineChart(labels, series, connectGaps) {
   const px = i => CHART.padL + i * xStep;
   const py = v => CHART.padT + (max - v) / (max - min) * CHART.h;
 
+  // 数值标签排布：点多时按步长抽稀，其余点交替上下错位，相邻标签不打架
+  const stride = n > 14 ? Math.ceil(n / 14) : 1;
+
   const segments = [], dots = [];
   series.forEach(s => {
     let prev = null;
+    let lastIdx = -1;
+    s.points.forEach((p, i) => { if (p.value !== null) lastIdx = i; });
     s.points.forEach((p, i) => {
       if (p.value === null) { if (!connectGaps) prev = null; return; }
       const x = px(i), y = py(p.value);
@@ -105,6 +110,10 @@ function buildLineChart(labels, series, connectGaps) {
         key: s.id + '-' + i,
         left: x.toFixed(1) + 'rpx', top: y.toFixed(1) + 'rpx',
         color: s.color, value: p.value, label: s.name + ' ' + p.label,
+        idx: i,
+        isLast: i === lastIdx,
+        showLabel: i % stride === 0 || i === lastIdx,
+        labelShift: i % 2 === 0 ? 'up' : 'down',
       });
       if (prev) {
         const dx = x - prev.x, dy = y - prev.y;
@@ -128,7 +137,16 @@ function buildLineChart(labels, series, connectGaps) {
     gridLines.push({ key: 'g' + i, top });
   }
   const xLabels = labels.map((l, i) => ({ key: 'x' + i, left: px(i).toFixed(1) + 'rpx', text: l }));
-  return { empty: false, segments, dots, yLabels, xLabels, gridLines };
+  return { empty: false, segments, dots, yLabels, xLabels, gridLines, axisCount: n };
+}
+
+// 等间距轴用短标签（22/11），避免长标签在密集轴上互相压住
+function ymShort(ym) { return ym.slice(2, 4) + '/' + Number(ym.slice(5, 7)); }
+// X 轴标签抽稀：点再多也只留 7 个左右，首尾必留
+function thinXLabels(xLabels, n) {
+  if (n <= 8) return xLabels;
+  const stride = Math.ceil(n / 7);
+  return xLabels.filter((_, i) => i % stride === 0 || i === n - 1);
 }
 
 // 年度曲线：当年 12 个月 × 三人
@@ -146,36 +164,33 @@ function weightYearChart(year, visible) {
   return Object.assign({ legend: series.map(s => ({ id: s.id, name: s.name, color: s.color })) }, buildLineChart(labels, series));
 }
 
-// 跨年度曲线：从最早有记录的月份到最近有记录的月份，连续时间轴
+// 全部记录曲线（等间距）：X 轴只取「有记录的月份」并集，
+// 每个记录点均匀铺开；不再用连续月份区间，避免几十个空月把点挤在两端
 function weightCrossChart(visible) {
-  const all = getWeights();
+  const all = getWeights().filter(w => !visible || visible.indexOf(w.member_id) >= 0);
   if (!all.length) return Object.assign({ legend: [], labels: [] }, buildLineChart([], []));
-  const yms = all.map(w => w.ym).sort();
-  const start = yms[0], end = yms[yms.length - 1];
-  const sy = Number(start.slice(0, 4)), sm = Number(start.slice(5, 7));
-  const ey = Number(end.slice(0, 4)), em = Number(end.slice(5, 7));
-  const months = [];
-  let y = sy, m = sm;
-  let guard = 0;
-  while ((y < ey || (y === ey && m <= em)) && guard < 240) {
-    months.push(ymOf(y, m));
-    m++; if (m > 12) { m = 1; y++; }
-    guard++;
-  }
-  const labels = months.map(s => Number(s.slice(5, 7)) === 1 ? s.slice(0, 4) + '年' : s.slice(5, 7) + '月');
+  const months = [], seen = {};
+  all.forEach(w => {
+    if (w.weight === null || w.weight === undefined) return;
+    if (seen[w.ym]) return;
+    seen[w.ym] = 1;
+    months.push(w.ym);
+  });
+  months.sort();
+  const labels = months.map(ymShort);
   const series = MEMBERS.filter(mm => !visible || visible.indexOf(mm.id) >= 0).map(mm => ({
     id: mm.id, name: mm.name, color: mm.color,
     points: months.map(ym => {
       const r = all.find(w => w.member_id === mm.id && w.ym === ym);
-      return { value: r ? r.weight : null, label: ym };
+      const v = r && r.weight !== null && r.weight !== undefined ? r.weight : null;
+      return { value: v, label: ym };
     }),
   }));
   const chart = buildLineChart(labels, series);
-  // 跨年度月份可能很多，只保留少量 X 轴标签，避免拥挤
-  const keep = months.length > 18 ? Math.ceil(months.length / 12) : 1;
-  chart.xLabels = chart.xLabels.filter((_, i) => i % keep === 0 || Number(months[i].slice(5, 7)) === 1);
+  chart.xLabels = thinXLabels(chart.xLabels, months.length);
   chart.legend = series.map(s => ({ id: s.id, name: s.name, color: s.color }));
   chart.monthCount = months.length;
+  chart.ymList = months;
   return chart;
 }
 
@@ -218,21 +233,12 @@ function heightYearChart(year) {
   return Object.assign({ legend: [{ id: 'guoguo', name: '果果', color: '#EC5B8C' }] }, buildLineChart(labels, series, true));
 }
 
+// 全部记录曲线（等间距）：每条身高记录均匀铺开，一条不落
 function heightCrossChart() {
   const all = heightRecords();
   if (!all.length) return Object.assign({ legend: [], monthCount: 0 }, buildLineChart([], []));
-  const yms = all.map(w => w.ym).sort();
-  const start = yms[0], end = yms[yms.length - 1];
-  const sy = Number(start.slice(0, 4)), sm = Number(start.slice(5, 7));
-  const ey = Number(end.slice(0, 4)), em = Number(end.slice(5, 7));
-  const months = [];
-  let y = sy, m = sm, guard = 0;
-  while ((y < ey || (y === ey && m <= em)) && guard < 240) {
-    months.push(ymOf(y, m));
-    m++; if (m > 12) { m = 1; y++; }
-    guard++;
-  }
-  const labels = months.map(s => Number(s.slice(5, 7)) === 1 ? s.slice(0, 4) + '年' : s.slice(5, 7) + '月');
+  const months = all.map(w => w.ym);
+  const labels = months.map(ymShort);
   const series = [{
     id: 'height', name: '果果身高', color: '#EC5B8C',
     points: months.map(ym => {
@@ -241,10 +247,10 @@ function heightCrossChart() {
     }),
   }];
   const chart = buildLineChart(labels, series, true);
-  const keep = months.length > 18 ? Math.ceil(months.length / 12) : 1;
-  chart.xLabels = chart.xLabels.filter((_, i) => i % keep === 0 || Number(months[i].slice(5, 7)) === 1);
+  chart.xLabels = thinXLabels(chart.xLabels, months.length);
   chart.legend = [{ id: 'guoguo', name: '果果', color: '#EC5B8C' }];
   chart.monthCount = months.length;
+  chart.ymList = months;
   return chart;
 }
 

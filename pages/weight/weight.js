@@ -18,7 +18,7 @@ Page({
     hero: { weight: '—', weightTrend: '', height: '—', heightTrend: '', hasData: false }, // UI：最新值卡
     year: Number(D.today().slice(0, 4)),
     years: [],
-    mode: 'year',           // year | cross
+    mode: 'cross',          // year 本年度 | cross 全部记录（默认，等间距铺开所有记录）
     metric: 'weight',       // weight | height
     visible: ['guoguo', 'papa', 'mama'],
     members: extra.MEMBERS,
@@ -87,12 +87,14 @@ Page({
         ? extra.weightYearChart(year, this.data.visible)
         : extra.weightCrossChart(this.data.visible);
     }
-    // UI 增强：每条序列只给最后一个点标数值，避免折线图上数字堆叠
+    // UI 增强：单序列（身高）每个点都标数值，靠 up/down 交替错位避免重叠；
+    // 多序列（体重三人）同一个 X 位置会叠多个标签，只保留每条线最后一点
     if (chart && !chart.empty && chart.dots && chart.dots.length) {
-      const last = {};
-      chart.dots.forEach(d => { last[d.color] = d.key; });
+      const multi = (chart.legend || []).length > 1;
       chart = Object.assign({}, chart, {
-        dots: chart.dots.map(d => Object.assign({}, d, { showLabel: d.key === last[d.color] }))
+        dots: chart.dots.map(d => Object.assign({}, d, {
+          showLabel: multi ? d.isLast : d.showLabel,
+        })),
       });
     }
     const table = isHeight ? extra.heightTable(year) : extra.weightTable(year);
@@ -114,8 +116,9 @@ Page({
       hero: this.buildHero(),
       heightCompare: extra.heightYearCompare(),
       chartTitle: isHeight
-        ? (this.data.mode === 'year' ? year + ' 年果果身高曲线' : '果果跨年度身高曲线')
-        : (this.data.mode === 'year' ? year + ' 年体重曲线' : '跨年度体重曲线'),
+        ? (this.data.mode === 'year' ? year + ' 年果果身高曲线' : '果果身高成长曲线')
+        : (this.data.mode === 'year' ? year + ' 年体重曲线' : '体重成长曲线'),
+      recordCount: (chart && chart.ymList ? chart.ymList.length : 0),
       tableTitle: isHeight ? year + ' 年果果逐月身高（cm）' : year + ' 年逐月体重（kg）',
       legend: isHeight
         ? [{ id: 'guoguo', name: '果果身高', color: '#EC5B8C', on: true }]
@@ -179,7 +182,7 @@ Page({
       }
       this.setData({
         'form.weight': '', 'form.height': '', 'form.note': '',
-        year: Number(f.ym.slice(0, 4)), mode: 'year',
+        year: Number(f.ym.slice(0, 4)),
       });
       toast('已保存');
       this.refresh();

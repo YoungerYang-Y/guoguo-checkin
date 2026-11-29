@@ -44,7 +44,7 @@
       <text class="group-label">看哪段</text>
       <view class="mode-row">
         <view class="chip {{mode === 'year' ? 'active' : ''}}" data-mode="year" hover-class="ui-hover" bindtap="switchMode">本年度</view>
-        <view class="chip {{mode === 'cross' ? 'active' : ''}}" data-mode="cross" hover-class="ui-hover" bindtap="switchMode">跨年度</view>
+        <view class="chip {{mode === 'cross' ? 'active' : ''}}" data-mode="cross" hover-class="ui-hover" bindtap="switchMode">全部记录</view>
       </view>
       <view class="year-nav" wx:if="{{mode === 'year'}}">
         <text class="year-btn" bindtap="prevYear" hover-class="ui-hover">‹</text>
@@ -96,7 +96,7 @@
   <view class="card">
     <view class="card-head">
       <text class="section-title">{{chartTitle}}</text>
-      <text class="text-muted text-small">{{metric === 'weight' ? '点图例筛选' : '点圆点看数值'}}</text>
+      <text class="text-muted text-small">{{recordCount ? '共 ' + recordCount + ' 条记录' : '点圆点看数值'}}</text>
     </view>
     <view class="legend">
       <view class="legend-item {{item.on ? '' : 'off'}}" wx:for="{{legend}}" wx:key="id"
@@ -115,7 +115,7 @@
       <view class="dot" wx:for="{{chart.dots}}" wx:key="key"
             style="left:{{item.left}};top:{{item.top}};background:{{item.color}}"
             data-label="{{item.label}}" data-value="{{item.value}}" bindtap="onDotTap" hover-class="ui-hover"></view>
-      <text class="dot-value" wx:for="{{chart.dots}}" wx:key="key" wx:if="{{item.showLabel}}"
+      <text class="dot-value is-{{item.labelShift}}" wx:for="{{chart.dots}}" wx:key="key" wx:if="{{item.showLabel}}"
             style="left:{{item.left}};top:{{item.top}};color:{{item.color}}">{{item.value}}</text>
       <text class="x-label" wx:for="{{chart.xLabels}}" wx:key="key" style="left:{{item.left}}">{{item.text}}</text>
     </view>
