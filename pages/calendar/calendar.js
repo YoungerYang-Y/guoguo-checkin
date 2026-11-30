@@ -10,6 +10,7 @@ Page({
     selected: '',
     selectedStat: null,
     canPrev: true,
+    canNext: true,
     legend: [
       { cls: 'full', text: '全勤' },
       { cls: 'partial', text: '部分完成' },
@@ -63,19 +64,27 @@ Page({
     const gs = stats.dayStat('guoguo', sel), ps = stats.dayStat('papa', sel), ms = stats.dayStat('mama', sel);
     const members = store.getFamily().members || [];
     const memberName = (id, fallback) => (members.find(member => member.id === id) || {}).name || fallback;
+    // 完成率按三人必修项汇总：req 为 0 的日子（如无排期）记 0%，避免除零显示 NaN。
+    const reqSum = gs.required + ps.required + ms.required;
+    const doneSum = gs.doneRequired + ps.doneRequired + ms.doneRequired;
+    const rate = reqSum > 0 ? Math.round(doneSum / reqSum * 100) : 0;
+    const nm = m === 12 ? 1 : m + 1, ny = m === 12 ? y + 1 : y;
+    const nextKey = ny + '-' + (nm < 10 ? '0' + nm : nm) + '-01';
     this.setData({
       canPrev: anchor > '2020-01',
+      canNext: nextKey.slice(0, 7) <= today.slice(0, 7),
       selectedStat: {
         date: sel,
         total: gs.doneTotal + ps.doneTotal + ms.doneTotal,
         full: [gs, ps, ms].filter(x => x.isFull).length,
         backfill: gs.backfillCount + ps.backfillCount + ms.backfillCount,
+        rate: rate,
         canBackfill: store.canBackfill(sel),
         isFuture: sel > today,
         members: [
-          { name: memberName('guoguo', '果果'), done: gs.doneRequired, req: gs.required, full: gs.isFull, color: '#F58AAE' },
-          { name: memberName('papa', '爸爸'), done: ps.doneRequired, req: ps.required, full: ps.isFull, color: '#61DDAA' },
-          { name: memberName('mama', '妈妈'), done: ms.doneRequired, req: ms.required, full: ms.isFull, color: '#F6BD16' },
+          { name: memberName('guoguo', '果果'), done: gs.doneRequired, req: gs.required, full: gs.isFull, color: 'var(--c-member-child)' },
+          { name: memberName('papa', '爸爸'), done: ps.doneRequired, req: ps.required, full: ps.isFull, color: 'var(--c-member-parent)' },
+          { name: memberName('mama', '妈妈'), done: ms.doneRequired, req: ms.required, full: ms.isFull, color: 'var(--c-member-other)' },
         ],
       },
     });

@@ -41,6 +41,10 @@ page {
   --c-warn-soft: #FFF6DC;     /* 警示浅底 */
   --c-warn-ink: #A67C00;      /* 警示文字（浅底上用） */
   --c-line-strong: #D0D3D6;   /* 比 line 更明显，用于可点边界 */
+  /* 成员身份色：日历格子三人进度条等按成员区分的语义色 */
+  --c-member-child: #F58AAE;   /* 果果 */
+  --c-member-parent: #61DDAA;  /* 爸爸 */
+  --c-member-other: #F6BD16;   /* 妈妈 */
 
   /* —— 圆角 4 档 —— */
   --r-sm: 12rpx;

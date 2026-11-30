@@ -1,18 +1,9 @@
 <view class="page">
-  <!-- 报表 tab 已并入日历：入口收在这里，避免底部 tab 超过 5 个 -->
-  <view class="card report-entry" hover-class="ui-hover" bindtap="goReport">
-    <view class="report-entry-main">
-      <text class="report-entry-title">报表与成员对比</text>
-      <text class="report-entry-desc">{{title}}的完成率、排行与雷达对比</text>
-    </view>
-    <text class="entry-arrow">›</text>
-  </view>
-
   <view class="card">
     <view class="month-nav">
-      <text class="nav-btn" bindtap="prevMonth" hover-class="ui-hover">‹</text>
+      <text class="nav-btn {{canPrev ? '' : 'is-disabled'}}" bindtap="prevMonth" hover-class="ui-hover">‹</text>
       <text class="month-title">{{title}}</text>
-      <text class="nav-btn" bindtap="nextMonth" hover-class="ui-hover">›</text>
+      <text class="nav-btn {{canNext ? '' : 'is-disabled'}}" bindtap="nextMonth" hover-class="ui-hover">›</text>
     </view>
     <view class="week-head">
       <text wx:for="{{['一','二','三','四','五','六','日']}}" wx:key="*this">{{item}}</text>
@@ -37,7 +28,15 @@
   </view>
 
   <view class="card" wx:if="{{selectedStat}}">
-    <text class="section-title">{{selectedStat.date}} 完成情况</text>
+    <view class="day-hero">
+      <view class="day-hero-main">
+        <text class="day-hero-date">{{selectedStat.date}}</text>
+        <text class="day-hero-label">当日完成率</text>
+      </view>
+      <view class="day-hero-rate">
+        <text class="day-hero-num">{{selectedStat.rate}}</text><text class="day-hero-pct">%</text>
+      </view>
+    </view>
     <view class="stat-line"><text>完成项</text><text class="text-bold">{{selectedStat.total}} 项</text></view>
     <view class="stat-line"><text>全勤成员</text><text class="text-bold">{{selectedStat.full}} / 3</text></view>
     <view class="stat-line" wx:if="{{selectedStat.backfill > 0}}"><text>补卡</text><text class="tag tag-warn">{{selectedStat.backfill}} 项</text></view>
@@ -50,5 +49,14 @@
             wx:if="{{!selectedStat.isFuture}}">
       {{selectedStat.canBackfill ? '查看/补卡' : '仅查看（超过补卡期）'}}
     </button>
+  </view>
+
+  <!-- 报表 tab 已并入日历：次级入口置于日历/统计卡之后，让日历本身成为首屏主角 -->
+  <view class="card report-entry" hover-class="ui-hover" bindtap="goReport">
+    <view class="report-entry-main">
+      <text class="report-entry-title">报表与成员对比</text>
+      <text class="report-entry-desc">{{title}}的完成率、排行与雷达对比</text>
+    </view>
+    <text class="entry-arrow">›</text>
   </view>
 </view>

@@ -1,6 +1,6 @@
 {
   "name": "guoguo-family-checkin",
-  "version": "1.13.7",
+  "version": "1.13.8",
   "description": "果果家庭打卡小程序",
   "main": "app.js",
   "dependencies": {
