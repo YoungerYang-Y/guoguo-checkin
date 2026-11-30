@@ -23,6 +23,7 @@ Page({
     list: [],
     total: 0,
     detail: null,
+    from: '',               // 来源：learn=从今日学习直达，按来源决定返回行为
     canManage: true,
     canEdit: true,
     showDeleted: false,      // N7：管理档可查看/恢复软删内容
@@ -44,7 +45,13 @@ Page({
   },
 
   onLoad(options) {
-    const id = options && options.id ? decodeURIComponent(options.id) : '';
+    const o = options || {};
+    const from = o.from === 'learn' ? 'learn' : '';
+    const id = o.id ? decodeURIComponent(o.id) : '';
+    this.setData({ from: from });
+    if (from === 'learn') {
+      try { wx.setNavigationBarTitle({ title: '内容详情' }); } catch (e) {}
+    }
     if (id) this.openById(id);
     else this.build();
   },
@@ -110,12 +117,32 @@ Page({
   openById(id) {
     try {
       const item = learning.contentById(id);
-      if (!item) { wx.showToast({ title: '内容不存在', icon: 'none' }); return; }
+      if (!item) {
+        wx.showToast({ title: '内容不存在', icon: 'none' });
+        this.setData({ loading: false });
+        this.backToList();
+        return;
+      }
       const detail = decorate(item);
-      this.setData({ view: 'detail', detail: detail, canManage: learning.canManageContent(), canEdit: learning.canRecord() });
-    } catch (e) {}
+      this.setData({
+        view: 'detail', detail: detail, loading: false,
+        canManage: learning.canManageContent(), canEdit: learning.canRecord(),
+      });
+    } catch (e) {
+      this.setData({ loading: false });
+      this.backToList();
+    }
   },
-  backToList() { this.setData({ view: 'list', detail: null }, () => this.build()); },
+  // 直达详情必须显式清 loading，否则 wx:if="{{loading}}" 的骨架屏永久遮住详情。
+  backToList() { this.setData({ view: 'list', detail: null, loading: false }, () => this.build()); },
+  // 从今日学习进入时回到上一页；页面栈异常时兜底回内容库列表。
+  backToSource() {
+    try {
+      wx.navigateBack({ fail: () => this.backToList() });
+    } catch (e) {
+      this.backToList();
+    }
+  },
 
   addToLearn(e) {
     if (!this.data.canEdit) { wx.showToast({ title: '当前为只读模式', icon: 'none' }); return; }

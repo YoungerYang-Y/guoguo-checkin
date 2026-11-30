@@ -500,3 +500,52 @@ test('内容库 UI 状态：骨架屏 / 表单错误态 / 只读禁用态绑定�
   assert.ok(wxml.includes("canEdit ? '' : 'is-disabled'"), '只读禁用态缺失');
   assert.ok(js.includes("formError: ''"), 'UI 状态字段缺失');
 });
+
+test('BUG 直达详情：来源参数、清 loading 与按来源返回按钮绑定齐全', () => {
+  const learnJs = fs.readFileSync(path.join(root, 'pages/learn/learn.js'), 'utf8');
+  const js = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.js'), 'utf8');
+  const wxml = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxml'), 'utf8');
+  assert.ok(/learn-library\?id=.*&from=learn/.test(learnJs), '今日学习跳转未带 from=learn');
+  assert.ok(js.includes("from: ''"), '来源字段缺失');
+  assert.ok(js.includes("view: 'detail', detail: detail, loading: false"), '直达详情未清 loading');
+  assert.ok(/backToSource\(\)/.test(js) && /navigateBack/.test(js), '返回上一页方法缺失');
+  assert.ok(wxml.includes("from === 'learn'") && wxml.includes('backToSource'), '返回按钮未按来源切换');
+  assert.ok(wxml.includes('返回今日学习') && wxml.includes('返回内容库'), '两种来源文案缺失');
+});
+
+test('BUG 运行时：带 id 直达详情 loading=false，从学习进入返回走 navigateBack', () => {
+  const { learning } = fresh();
+  learning.ensureSeeded();
+  const code = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.js'), 'utf8');
+  let cfg = null;
+  const nav = [];
+  const wxMock = Object.assign({}, global.wx, {
+    setNavigationBarTitle: () => {},
+    showToast: () => {},
+    navigateBack: o => { nav.push('back'); if (o && o.fail) o.fail(); },
+  });
+  const ctx = {
+    module: { exports: {} }, exports: {}, console,
+    wx: wxMock, Page: o => { cfg = o; },
+    require: rel => {
+      if (rel.indexOf('learning.js') >= 0) return learning;
+      if (rel.indexOf('content-seed.js') >= 0) return require(path.join(root, 'utils/content-seed.js'));
+      if (rel.indexOf('family.js') >= 0) return { getIdentity: () => null, identityLabel: () => '' };
+      return {};
+    },
+  };
+  vm.runInNewContext(code, ctx);
+  assert.ok(cfg, 'Page 未构造');
+  const page = Object.assign({}, cfg, { data: Object.assign({}, cfg.data) });
+  page.setData = function (patch, cb) { Object.assign(this.data, patch); if (cb) cb(); };
+  page.onLoad({ id: 'poem_lichun', from: 'learn' });
+  assert.equal(page.data.loading, false, '直达详情后骨架屏未关闭');
+  assert.equal(page.data.view, 'detail');
+  assert.equal(page.data.detail.id, 'poem_lichun');
+  assert.equal(page.data.from, 'learn');
+  page.backToSource();
+  assert.equal(nav.length, 1, '未调用 navigateBack');
+  assert.equal(page.data.view, 'list', 'navigateBack 失败后未兜底回列表');
+  assert.equal(page.data.loading, false, '返回列表后 loading 未关闭');
+});
+

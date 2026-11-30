@@ -214,6 +214,6 @@ Page({
   openDetail(e) {
     const id = e.currentTarget.dataset.id;
     if (!id) return;
-    wx.navigateTo({ url: '/pages/learn-library/learn-library?id=' + encodeURIComponent(id) });
+    wx.navigateTo({ url: '/pages/learn-library/learn-library?id=' + encodeURIComponent(id) + '&from=learn' });
   },
 });

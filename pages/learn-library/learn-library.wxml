@@ -21,7 +21,8 @@
     <!-- ============ 详情 ============ -->
     <block wx:if="{{view === 'detail' && detail}}">
       <view class="card detail-card">
-        <view class="detail-back" hover-class="ui-hover" bindtap="backToList">‹ 返回内容库</view>
+        <view class="detail-back" wx:if="{{from === 'learn'}}" hover-class="ui-hover" bindtap="backToSource">‹ 返回今日学习</view>
+        <view class="detail-back" wx:else hover-class="ui-hover" bindtap="backToList">‹ 返回内容库</view>
         <view class="detail-hero">
           <view class="detail-head">
             <view class="type-tag type-{{detail.type}}">{{detail.type === 'poem' ? '诗' : '英'}}</view>
