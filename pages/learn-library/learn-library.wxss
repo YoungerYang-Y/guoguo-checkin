@@ -27,6 +27,8 @@
 
 /* ============ 工具卡 ============ */
 .tool-card { padding-bottom: var(--sp-2, 16rpx); }
+/* 新增按钮与搜索框之间留出呼吸间距，避免紧贴输入框 */
+.tool-card .action-row { margin-top: var(--sp-3, 24rpx); }
 .chip-row.filters { margin-bottom: var(--sp-1, 8rpx); }
 .chip.tag-chip { min-height: 64rpx; padding: 0 20rpx; font-size: var(--fs-aux, 24rpx); }
 .chip.tag-more { min-height: 64rpx; padding: 0 20rpx; font-size: var(--fs-aux, 24rpx); color: var(--c-muted, #6B7280); }

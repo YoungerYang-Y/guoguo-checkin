@@ -551,6 +551,7 @@ test('BUG 运行时：带 id 直达详情 loading=false，从学习进入返回�
 
 test('内容库新增按钮位置：搜索框下方、标签筛选之前', () => {
   const wxml = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxml'), 'utf8');
+  const wxss = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxss'), 'utf8');
   const marker = 'bindtap="openForm"><text>新增内容</text>';
   const search = wxml.indexOf('form-field search-field');
   const add = wxml.indexOf(marker);
@@ -561,5 +562,6 @@ test('内容库新增按钮位置：搜索框下方、标签筛选之前', () =>
   assert.ok(tagRow > add, '新增按钮未位于标签筛选之前');
   assert.ok(tools < add && list > add, '新增按钮未位于工具卡内的列表上方');
   assert.equal(wxml.split(marker).length - 1, 1, '新增按钮重复出现');
+  assert.ok(wxss.includes('.tool-card .action-row') && wxss.includes('margin-top: var(--sp-3, 24rpx)'), '新增按钮与搜索框之间缺少留白');
 });
 
