@@ -549,3 +549,15 @@ test('BUG 运行时：带 id 直达详情 loading=false，从学习进入返回�
   assert.equal(page.data.loading, false, '返回列表后 loading 未关闭');
 });
 
+test('内容库新增按钮位置：banner 之后、工具卡与列表之前', () => {
+  const wxml = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxml'), 'utf8');
+  const marker = 'bindtap="openForm"><text>新增内容</text>';
+  const banner = wxml.indexOf('lib-banner');
+  const add = wxml.indexOf(marker);
+  const tools = wxml.indexOf('card tool-card');
+  const list = wxml.indexOf('lib-item');
+  assert.ok(banner >= 0 && add > banner, '新增按钮未跟在 banner 之后');
+  assert.ok(tools > add && list > add, '新增按钮未位于工具卡与列表之前');
+  assert.equal(wxml.split(marker).length - 1, 1, '新增按钮重复出现');
+});
+

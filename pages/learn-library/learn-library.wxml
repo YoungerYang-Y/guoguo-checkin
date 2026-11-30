@@ -110,6 +110,10 @@
         <view class="banner-sub">{{showDeleted ? '管理员可恢复' : '诗词和英语都在这里'}} · 共 {{total}} 条</view>
       </view>
 
+      <view class="action-row" wx:if="{{canManage && !showDeleted}}">
+        <view class="primary-btn" hover-class="ui-hover" bindtap="openForm"><text>新增内容</text></view>
+      </view>
+
       <!-- 工具卡：筛选控件收拢 -->
       <view class="card tool-card">
         <view class="card-head">
@@ -170,9 +174,6 @@
         <text class="empty-desc">{{showDeleted ? '误删的内容可以在这里找回' : '换个关键词或筛选条件试试'}}</text>
       </view>
 
-      <view class="action-row" wx:if="{{canManage && !showDeleted}}">
-        <view class="primary-btn" hover-class="ui-hover" bindtap="openForm"><text>新增内容</text></view>
-      </view>
     </block>
   </block>
 
