@@ -1,118 +1,114 @@
-.type-tabs { display: flex; background: var(--c-surface); border-radius: 16rpx; padding: 8rpx; margin-bottom: 20rpx; }
-.type-tab { flex: 1; text-align: center; padding: 18rpx 0; font-size: 28rpx; color: var(--c-muted); border-radius: 12rpx; }
-.type-tab.active { background: var(--c-brand); color: var(--c-surface); font-weight: 600; }
+/* ===== 周期选择：类型 pill + 翻页合并一行 ===== */
+.type-tabs { display: flex; background: var(--c-surface); border-radius: var(--r-sm); padding: var(--sp-1); margin-bottom: var(--sp-2); }
+.type-tab { flex: 1; text-align: center; padding: 18rpx 0; font-size: var(--fs-body); color: var(--c-muted); border-radius: 10rpx; }
+.type-tab.active { background: var(--c-brand); color: var(--c-on-brand); font-weight: 600; }
 
-.period-nav { display: flex; align-items: center; justify-content: space-between; padding: 8rpx 16rpx 20rpx; }
+.period-nav { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-1) var(--sp-2) var(--sp-2); }
 .nav-btn {
   width: 88rpx; height: 88rpx; display: flex; align-items: center; justify-content: center;
-  font-size: var(--fs-num, 44rpx); color: var(--c-brand);
+  font-size: var(--fs-num); color: var(--c-brand);
 }
 .nav-btn.is-disabled { color: var(--c-line-strong); opacity: 0.45; }
-.period-title { font-size: var(--fs-h2, 36rpx); font-weight: 600; }
+.period-title { font-size: var(--fs-h2); font-weight: 600; }
 
 .sample-banner {
-  padding: 20rpx 24rpx; margin-bottom: 20rpx; border-radius: 12rpx;
-  background: var(--c-warn-soft); color: var(--c-warn-ink); font-size: 26rpx; line-height: 1.5;
+  padding: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-2); border-radius: var(--r-sm);
+  background: var(--c-warn-soft); color: var(--c-warn-ink); font-size: var(--fs-aux); line-height: 1.5;
 }
+
+/* ===== 概览：一个焦点数字做主角，四项细节降级为脚注 =====
+   数字分级：焦点 fs-num(44) > 指数 fs-h2(36) > 细节 fs-text(30)；
+   颜色收敛：只有焦点数字用品牌色，其余一律 ink 主色，成员色只留小徽章/进度条。*/
+.focus-hero {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-2);
+  background: var(--c-brand-soft); border-radius: var(--r-md);
+}
+.focus-copy { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.focus-label { font-size: var(--fs-body); font-weight: 600; color: var(--c-ink); }
+.focus-hint { margin-top: 6rpx; font-size: var(--fs-aux); color: var(--c-muted); line-height: 1.5; }
+.focus-figure { display: flex; align-items: baseline; flex-shrink: 0; margin-left: var(--sp-3); color: var(--c-brand); }
+.focus-value { font-size: var(--fs-num); font-weight: 700; line-height: 1; }
+.focus-unit { margin-left: 4rpx; font-size: var(--fs-aux); color: var(--c-muted); }
 
 .summary-grid { display: flex; flex-wrap: wrap; }
-.summary-item { width: 50%; box-sizing: border-box; padding: 20rpx 0; display: flex; flex-direction: column; align-items: center; }
-.summary-value {
-  font-size: 52rpx; font-weight: 700; color: var(--c-brand); line-height: 1.1;
-  font-feature-settings: "tnum"; font-variant-numeric: tabular-nums;
-}
-.summary-label { font-size: var(--fs-aux, 24rpx); color: var(--c-muted); margin-top: var(--sp-1, 8rpx); }
+.summary-item { width: 50%; box-sizing: border-box; padding: var(--sp-2) 0; display: flex; flex-direction: column; align-items: center; }
+.summary-value { font-size: var(--fs-text); font-weight: 600; color: var(--c-ink); line-height: 1.2; }
+.summary-unit { font-size: var(--fs-caption); font-weight: 400; color: var(--c-muted); margin-left: 2rpx; }
+.summary-label { font-size: var(--fs-aux); color: var(--c-muted); margin-top: var(--sp-1); }
 
-.member-card { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 2rpx solid var(--c-fill); }
+/* ===== 三人指数：名字/天数/分数三段，分数统一主色 ===== */
+.member-card { display: flex; align-items: center; padding: var(--sp-2) 0; border-bottom: 2rpx solid var(--c-fill); }
 .member-card:last-child { border-bottom: none; }
 .mem-rank {
   width: 64rpx; height: 64rpx; border-radius: 50%; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
-  background: var(--c-brand-chip); color: var(--c-brand); font-size: 30rpx; font-weight: 600;
+  color: var(--c-on-brand); font-size: var(--fs-label); font-weight: 600;
 }
-.mem-info { margin-left: 20rpx; display: flex; flex-direction: column; flex: 1; }
-.mem-name { font-size: 30rpx; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mem-score { display: flex; flex-direction: column; align-items: flex-end; }
-.score-num {
-  font-size: 44rpx; font-weight: 700; color: var(--c-brand); line-height: 1;
-  font-feature-settings: "tnum"; font-variant-numeric: tabular-nums;
-}
-.score-delta { font-size: var(--fs-aux, 24rpx); margin-top: 6rpx; }
+.mem-guoguo { background: var(--c-member-child); }
+.mem-papa { background: var(--c-member-parent); }
+.mem-mama { background: var(--c-member-other); }
+.mem-info { margin-left: var(--sp-2); display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.mem-name { font-size: var(--fs-text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mem-score { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+.score-num { font-size: var(--fs-h2); font-weight: 700; color: var(--c-ink); line-height: 1; }
+.score-delta { font-size: var(--fs-aux); margin-top: 6rpx; }
 .score-delta.up { color: var(--c-danger); }
 .score-delta.down { color: var(--c-success); }
 .score-delta.basic { color: var(--c-muted); }
 
-.highlight { display: flex; align-items: center; padding: 14rpx 0; font-size: 28rpx; }
-.highlight-icon { color: var(--c-member-other); margin-right: 14rpx; font-size: var(--fs-title, 32rpx); }
+.highlight { display: flex; align-items: center; padding: 14rpx 0; font-size: var(--fs-body); }
+.highlight-icon { color: var(--c-brand); margin-right: var(--sp-2); font-size: var(--fs-title); }
 
-/* ===== 一级视图切换：报表 / 对比（下划线样式，与下方 pill 式周期切换形成层级差异） ===== */
-.view-tabs { display: flex; padding: 4rpx 8rpx 0; }
-.view-tab { position: relative; padding: 12rpx 4rpx 18rpx; margin-right: 44rpx; font-size: var(--fs-title, 32rpx); color: var(--c-muted); }
+/* ===== 一级视图切换：下划线式，与下方 pill 周期切换形成层级差异 ===== */
+.view-tabs { display: flex; padding: 4rpx var(--sp-1) 0; }
+.view-tab { position: relative; padding: 12rpx 4rpx 18rpx; margin-right: var(--sp-5); font-size: var(--fs-title); color: var(--c-muted); }
 .view-tab.active { color: var(--c-brand); font-weight: 600; }
 .view-tab.active::after {
   content: ''; position: absolute; left: 4rpx; right: 4rpx; bottom: 6rpx;
   height: 6rpx; border-radius: 4rpx; background: var(--c-brand);
 }
 
-/* ===== 对比视图（原 compare 页并入，样式随迁） ===== */
-.radar-card { padding-bottom: 20rpx; }
+/* ===== 对比视图 ===== */
+.radar-card { padding-bottom: var(--sp-2); }
 .radar-wrap { display: flex; justify-content: center; }
 .radar { width: 260rpx; height: 260rpx; }
-.legend { display: flex; justify-content: center; margin-top: 12rpx; }
-.legend-item { display: flex; align-items: center; margin: 0 16rpx; }
-.legend-dot { width: 16rpx; height: 16rpx; border-radius: 50%; margin-right: 8rpx; }
+.legend { display: flex; justify-content: center; margin-top: var(--sp-1); }
+.legend-item { display: flex; align-items: center; margin: 0 var(--sp-2); }
+.legend-dot { width: 16rpx; height: 16rpx; border-radius: 50%; margin-right: var(--sp-1); }
 
 .rank-row { display: flex; align-items: center; padding: 18rpx 0; border-bottom: 2rpx solid var(--c-fill); }
 .rank-row:last-child { border-bottom: none; }
-.rank-badge { width: 56rpx; height: 56rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--c-surface); font-size: 26rpx; font-weight: 600; flex-shrink: 0; }
-.rank-info { margin-left: 18rpx; display: flex; flex-direction: column; flex: 1; }
-.rank-name { font-size: 30rpx; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rank-score { display: flex; flex-direction: column; align-items: flex-end; }
-.rank-num {
-  font-size: 44rpx; font-weight: 700; line-height: 1;
-  font-feature-settings: "tnum"; font-variant-numeric: tabular-nums;
-}
-.rank-delta { font-size: var(--fs-aux, 24rpx); margin-top: 6rpx; }
+.rank-badge { width: 56rpx; height: 56rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--c-on-brand); font-size: var(--fs-label); font-weight: 600; flex-shrink: 0; }
+.rank-info { margin-left: 18rpx; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.rank-name { font-size: var(--fs-text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-score { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+.rank-num { font-size: var(--fs-h2); font-weight: 700; color: var(--c-ink); line-height: 1; }
+.rank-delta { font-size: var(--fs-aux); margin-top: 6rpx; }
 .rank-delta.up { color: var(--c-danger); }
 .rank-delta.down { color: var(--c-success); }
 .rank-delta.basic { color: var(--c-muted); }
 
-.dim-block { padding: 16rpx 0; border-bottom: 2rpx solid var(--c-line-soft); }
+.dim-block { padding: var(--sp-2) 0; border-bottom: 2rpx solid var(--c-line-soft); }
 .dim-block:last-child { border-bottom: none; }
-.dim-title { font-size: var(--fs-label, 26rpx); font-weight: 600; color: var(--c-text-sub); }
-.dim-line { display: flex; align-items: center; margin-top: 12rpx; }
-.dim-name { width: 70rpx; font-size: var(--fs-aux, 24rpx); color: var(--c-muted); }
-.dim-bar { flex: 1; height: 16rpx; background: var(--c-fill); border-radius: var(--sp-1, 8rpx); margin: 0 var(--sp-2, 16rpx); overflow: hidden; }
-.dim-fill { height: 100%; border-radius: 8rpx; }
-.dim-val { width: 64rpx; text-align: right; font-size: var(--fs-aux, 24rpx); color: var(--c-muted); }
+.dim-title { font-size: var(--fs-label); font-weight: 600; color: var(--c-text-sub); }
+.dim-line { display: flex; align-items: center; margin-top: var(--sp-1); }
+.dim-name { width: 70rpx; font-size: var(--fs-aux); color: var(--c-muted); }
+.dim-bar { flex: 1; height: 16rpx; background: var(--c-fill); border-radius: var(--sp-1); margin: 0 var(--sp-2); overflow: hidden; }
+.dim-fill { height: 100%; border-radius: var(--sp-1); }
+.dim-val { width: 64rpx; text-align: right; font-size: var(--fs-aux); color: var(--c-muted); }
 
 .advice-block { padding: 14rpx 0; border-bottom: 2rpx solid var(--c-fill); }
-.parent-name { font-size: 28rpx; font-weight: 600; }
-.advice-item { font-size: var(--fs-label, 26rpx); color: var(--c-text-sub); line-height: 1.6; margin-top: 10rpx; }
+.parent-name { display: flex; align-items: center; font-size: var(--fs-body); font-weight: 600; color: var(--c-ink); }
+.parent-dot { width: 14rpx; height: 14rpx; border-radius: 50%; margin-right: var(--sp-1); flex-shrink: 0; }
+.advice-item { font-size: var(--fs-label); color: var(--c-text-sub); line-height: 1.6; margin-top: var(--sp-1); }
 
-
-/* 周期类型 + 翻页合并为一行：周期 tab 靠左、翻页靠右，省下一整行首屏空间 */
+/* 周期类型 + 翻页合并为一行 */
 .control-bar {
   display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: var(--sp-2, 16rpx);
+  margin-bottom: var(--sp-2);
 }
-.control-bar .type-tabs { flex: 1; margin-bottom: 0; margin-right: var(--sp-1, 8rpx); }
+.control-bar .type-tabs { flex: 1; margin-bottom: 0; margin-right: var(--sp-1); }
 .control-bar .period-nav { flex: 0 0 auto; padding: 0; }
-.control-bar .period-title { font-size: var(--fs-body, 28rpx); white-space: nowrap; margin: 0 var(--sp-1, 8rpx); }
-
-/* 本期重点：主数字一眼可见，四宫格退为细节补充 */
-.focus-hero {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: var(--sp-3, 24rpx) var(--sp-4, 32rpx);
-  margin-bottom: var(--sp-2, 16rpx);
-  background: var(--c-brand-soft); border-radius: var(--r-md, 16rpx);
-}
-.focus-main { display: flex; flex-direction: column; }
-.focus-label { font-size: var(--fs-body, 28rpx); font-weight: 600; color: var(--c-ink, #33262E); }
-.focus-hint { margin-top: 6rpx; font-size: var(--fs-aux, 24rpx); color: var(--c-muted, #6B7280); }
-.focus-side { display: flex; align-items: baseline; color: var(--c-brand); }
-.focus-value {
-  font-size: var(--fs-num, 44rpx); font-weight: 700; line-height: 1;
-  font-feature-settings: "tnum"; font-variant-numeric: tabular-nums;
-}
-.focus-unit { margin-left: 4rpx; font-size: var(--fs-aux, 24rpx); color: var(--c-muted, #6B7280); }
+.control-bar .period-title { font-size: var(--fs-body); white-space: nowrap; margin: 0 var(--sp-1); }
