@@ -54,7 +54,9 @@
         <text class="text-bold">{{item.name}}</text>
         <text class="text-muted text-small">{{item.roleLabel}}</text>
       </view>
-      <button class="btn" size="mini" data-id="{{item.id}}" data-name="{{item.name}}" disabled="{{!canManage}}" bindtap="editName">改名</button>
+      <button class="btn btn-copy" size="mini" hover-class="ui-hover" data-id="{{item.id}}" data-name="{{item.name}}" disabled="{{!canManage}}" bindtap="editName" aria-label="修改成员显示名">
+        <image class="ui-icon" src="/assets/icons/edit.png" mode="aspectFit" />
+      </button>
     </view>
   </view>
 

@@ -107,7 +107,9 @@
         <text class="setting-label">家庭名称</text>
         <view class="row-between">
           <text class="setting-value">{{familyName || '果果家庭'}}</text>
-          <view wx:if="{{isAdmin && !editingFamilyName}}" class="mini-action" hover-class="ui-hover" bindtap="editFamilyName">修改</view>
+          <view wx:if="{{isAdmin && !editingFamilyName}}" class="mini-action icon-only" hover-class="ui-hover" bindtap="editFamilyName" aria-label="修改家庭名称">
+            <image class="ui-icon" src="/assets/icons/edit.png" mode="aspectFit" />
+          </view>
         </view>
       </view>
       <view wx:if="{{editingFamilyName}}" class="inline-edit">
@@ -152,8 +154,10 @@
         <view class="member-actions">
           <view class="approve-btn" wx:if="{{item.status === 'pending' && isAdmin}}"
                 hover-class="ui-hover" data-uid="{{item.uid}}" bindtap="onApprove">批准</view>
-          <view wx:if="{{item.canEditName && editingNameUid !== item.uid}}" class="mini-action"
-                hover-class="ui-hover" data-uid="{{item.uid}}" data-name="{{item.name}}" bindtap="onEditMemberName">改名</view>
+          <view wx:if="{{item.canEditName && editingNameUid !== item.uid}}" class="mini-action icon-only"
+                hover-class="ui-hover" data-uid="{{item.uid}}" data-name="{{item.name}}" bindtap="onEditMemberName" aria-label="修改成员显示名">
+            <image class="ui-icon" src="/assets/icons/edit.png" mode="aspectFit" />
+          </view>
           <view wx:if="{{item.canSwitchRole && item.roleValue !== 'creator'}}" class="mini-action" hover-class="ui-hover"
                 data-uid="{{item.uid}}" data-role="{{item.roleValue}}" bindtap="onToggleRole">{{item.roleValue === 'admin' ? '设为成员' : '设为管理员'}}</view>
         </view>

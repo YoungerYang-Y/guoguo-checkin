@@ -4,8 +4,8 @@
   box-sizing: border-box;
   position: relative;
   overflow: hidden;
-  padding: 36rpx 32rpx;
-  margin-bottom: 32rpx;
+  padding: var(--sp-4, 32rpx);
+  margin-bottom: var(--sp-3, 24rpx);
   border-radius: var(--r-lg, 24rpx);
   color: var(--c-ink, #33262E);
   background: linear-gradient(160deg, var(--c-brand-tint, #FDF6F9) 0%, var(--c-surface, #FFFFFF) 72%);
@@ -47,6 +47,8 @@
   display: flex; align-items: center;
   border-radius: var(--r-sm, 12rpx);
 }
+.sync-action .ui-icon { width: 28rpx; height: 28rpx; }
+.sync-action-text { margin-left: 8rpx; }
 .sync-detail { display: block; margin-top: 12rpx; margin-left: 30rpx; }
 .sync-hint { margin-top: 18rpx; padding: 14rpx 18rpx; border-radius: var(--r-sm, 12rpx); background: #FFF2F7; color: #C4367E; font-size: 24rpx; line-height: 1.55; }
 

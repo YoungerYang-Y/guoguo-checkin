@@ -112,7 +112,7 @@
 .detail-title { flex: 1; min-width: 0; font-size: var(--fs-h2, 36rpx); font-weight: 700; color: var(--c-ink, #33262E); line-height: 1.35; }
 .detail-sub { display: block; margin-top: var(--sp-2, 16rpx); font-size: var(--fs-body, 28rpx); color: var(--c-muted, #6B7280); }
 
-.poem-body { position: relative; margin: var(--sp-4, 32rpx) 0; padding: var(--sp-5, 40rpx) var(--sp-4, 32rpx) var(--sp-4, 32rpx); background: var(--c-brand-tint, #FDF6F9); border-radius: var(--r-md, 16rpx); }
+.poem-body { position: relative; margin: var(--sp-4, 32rpx) 0; padding: var(--sp-4, 32rpx) var(--sp-4, 32rpx) var(--sp-4, 32rpx); background: var(--c-brand-tint, #FDF6F9); border-radius: var(--r-md, 16rpx); }
 .poem-body::before {
   content: "“"; position: absolute; top: 4rpx; left: 20rpx;
   font-size: 88rpx; line-height: 1; color: rgba(236, 91, 140, 0.18); font-family: Georgia, serif;
@@ -149,5 +149,5 @@
   font-size: var(--fs-body, 28rpx); font-weight: 700; color: var(--c-ink, #33262E);
 }
 .form-label { margin: var(--sp-3, 24rpx) 0 var(--sp-1, 8rpx); font-size: var(--fs-body, 28rpx); font-weight: 600; color: var(--c-text-sub, #4A5568); }
-.sheet-actions { display: flex; gap: var(--sp-2, 16rpx); margin-top: var(--sp-5, 40rpx); }
+.sheet-actions { display: flex; gap: var(--sp-2, 16rpx); margin-top: var(--sp-3, 24rpx); }
 .recycle-toggle { display: flex; align-items: center; justify-content: flex-end; min-height: 88rpx; margin-top: var(--sp-2, 16rpx); font-size: var(--fs-body, 28rpx); color: var(--c-brand, #EC5B8C); }

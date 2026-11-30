@@ -67,4 +67,4 @@
 .switch.on { background: var(--c-brand, #EC5B8C); }
 .switch-knob { width: 32rpx; height: 32rpx; border-radius: 50%; background: var(--c-surface, #FFFFFF); transition: transform 0.2s; }
 .switch.on .switch-knob { transform: translateX(40rpx); }
-.sheet-actions { display: flex; gap: var(--sp-2, 16rpx); margin-top: var(--sp-5, 40rpx); }
+.sheet-actions { display: flex; gap: var(--sp-2, 16rpx); margin-top: var(--sp-3, 24rpx); }

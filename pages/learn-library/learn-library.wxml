@@ -92,7 +92,9 @@
         <view class="ghost-btn" wx:if="{{detail.state === 'mastered' && canEdit}}" hover-class="ui-hover" bindtap="restartLearn" data-id="{{detail.id}}"><text>重新学习</text></view>
       </view>
       <view class="manage-actions" wx:if="{{canManage}}">
-        <view class="mini-action ghost" hover-class="ui-hover" bindtap="openForm" data-id="{{detail.id}}">编辑</view>
+        <view class="mini-action ghost icon-only" hover-class="ui-hover" bindtap="openForm" data-id="{{detail.id}}" aria-label="编辑这条内容">
+          <image class="ui-icon" src="/assets/icons/edit.png" mode="aspectFit" />
+        </view>
         <view class="mini-action danger icon-only" hover-class="ui-hover" bindtap="removeContent" data-id="{{detail.id}}" aria-label="删除这条内容">
           <image class="ui-icon" src="/assets/icons/trash.png" mode="aspectFit" />
         </view>

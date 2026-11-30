@@ -285,7 +285,7 @@ button::after { border: none; }
   background: var(--c-surface, #ffffff);
   border-radius: var(--r-xl, 32rpx) var(--r-xl, 32rpx) 0 0;
   /* 底部留出 Home Indicator：否则最后一行按钮会被系统手势条压住 */
-  padding: var(--sp-5, 40rpx) var(--sp-4, 32rpx) calc(var(--sp-5, 40rpx) + var(--safe-bottom, 0px));
+  padding: var(--sp-4, 32rpx) var(--sp-4, 32rpx) calc(var(--sp-4, 32rpx) + var(--safe-bottom, 0px));
   z-index: 101;
   max-height: 86vh;
   overflow-y: auto;
