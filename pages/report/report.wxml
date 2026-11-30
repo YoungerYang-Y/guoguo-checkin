@@ -36,7 +36,7 @@
   <!-- ===== 报表视图 ===== -->
   <block wx:if="{{!loading && view === 'report' && report}}">
     <!-- 样本不足提示 -->
-    <view class="sample-banner" wx:if="{{sampleNote}}">{{sampleNote}}</view>
+    <view class="sample-banner" wx:if="{{sampleNote}}"><text class="sample-mark">!</text><text>{{sampleNote}}</text></view>
 
     <!-- 概览：一个焦点数字做主角，四项细节降级为脚注，主次分明 -->
     <view class="card">
@@ -70,7 +70,7 @@
         <view class="mem-info">
           <text class="mem-name">{{item.name}}</text>
           <text class="text-muted text-small" wx:if="{{item.valid}}">有效打卡 {{item.effectiveDays}} 天</text>
-          <text class="text-muted text-small" wx:else>样本不足</text>
+          <text class="text-muted text-small" wx:else>样本不足 {{item.effectiveDays}}/{{item.minDays}} 天</text>
         </view>
         <view class="mem-score">
           <text class="score-num num" wx:if="{{item.valid}}">{{item.index}}</text>
@@ -95,7 +95,7 @@
 
   <!-- ===== 对比视图 ===== -->
   <block wx:if="{{!loading && view === 'compare'}}">
-    <view class="sample-banner" wx:if="{{sampleNote}}">{{sampleNote}}</view>
+    <view class="sample-banner" wx:if="{{sampleNote}}"><text class="sample-mark">!</text><text>{{sampleNote}}</text></view>
 
     <!-- 有数据才显示雷达 / 排行 / 维度 / 建议，否则统一空态，避免一片灰杠 -->
     <block wx:if="{{hasData}}">

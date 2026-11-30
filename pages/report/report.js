@@ -117,7 +117,7 @@ Page({
       canNext: anchorStart < curStart,
       canPrev: true,
       radarReady: false,
-      sampleNote: invalid.length ? ('样本不足，暂不作结论（' + invalid.map(c => c.name + ' 有效打卡日 ' + c.effectiveDays + '/' + c.minDays + ' 天').join('；') + '）') : '',
+      sampleNote: invalid.length ? '样本不足，暂不作指数结论' : '',
     }, () => {
       if (this.data.view === 'compare') this.renderRadar();
     });

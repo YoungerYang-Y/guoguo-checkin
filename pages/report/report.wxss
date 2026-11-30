@@ -12,8 +12,14 @@
 .period-title { font-size: var(--fs-h2); font-weight: 600; }
 
 .sample-banner {
-  padding: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-2); border-radius: var(--r-sm);
-  background: var(--c-warn-soft); color: var(--c-warn-ink); font-size: var(--fs-aux); line-height: 1.5;
+  display: flex; align-items: center;
+  padding: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-2); border-radius: var(--r-sm);
+  background: var(--c-fill-soft); color: var(--c-text-sub); font-size: var(--fs-aux); line-height: 1.5;
+}
+.sample-mark {
+  width: 28rpx; height: 28rpx; border-radius: 50%; margin-right: var(--sp-1); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--c-warn); color: var(--c-surface); font-size: var(--fs-caption); font-weight: 600;
 }
 
 /* ===== 概览：一个焦点数字做主角，四项细节降级为脚注 =====
@@ -62,7 +68,7 @@
 .highlight-icon { color: var(--c-brand); margin-right: var(--sp-2); font-size: var(--fs-title); }
 
 /* ===== 一级视图切换：下划线式，与下方 pill 周期切换形成层级差异 ===== */
-.view-tabs { display: flex; padding: 4rpx var(--sp-1) 0; }
+.view-tabs { display: flex; padding: 4rpx var(--sp-1) 0; margin-bottom: var(--sp-1); }
 .view-tab { position: relative; padding: 12rpx 4rpx 18rpx; margin-right: var(--sp-5); font-size: var(--fs-title); color: var(--c-muted); }
 .view-tab.active { color: var(--c-brand); font-weight: 600; }
 .view-tab.active::after {
