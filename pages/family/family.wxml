@@ -128,7 +128,9 @@
           <text class="text-muted text-small">家庭码 · 备用（手动输入加入）</text>
           <view class="fam-code">{{identity.familyId}}</view>
         </view>
-        <button class="btn btn-ghost" size="mini" bindtap="copyFamilyCode">复制</button>
+        <button class="btn btn-ghost btn-copy" size="mini" hover-class="ui-hover" bindtap="copyFamilyCode" aria-label="复制家庭码">
+          <image class="ui-icon" src="/assets/icons/copy.png" mode="aspectFit" />
+        </button>
       </view>
       <text class="hint-line">角色决定权限，身份（{{identity.memberKey}}）只决定打卡数据归属，两者互不影响。显示名可在下方成员列表修改。</text>
     </view>
@@ -171,7 +173,10 @@
       <view class="link-tools" wx:if="{{inviteToken}}">
         <text class="text-muted text-small">有效期至 {{inviteExpires}} · 邀请码隐藏在卡片里，不包含家庭码</text>
         <view class="tool-row">
-          <button class="btn btn-ghost btn-mini" bindtap="copyInviteLink">复制路径</button>
+          <button class="btn btn-ghost btn-mini btn-copy" hover-class="ui-hover" bindtap="copyInviteLink" aria-label="复制邀请路径">
+            <image class="ui-icon" src="/assets/icons/copy.png" mode="aspectFit" />
+            <text class="btn-copy-text">路径</text>
+          </button>
           <button class="btn btn-ghost btn-mini" bindtap="doCreateInvite" loading="{{busy}}">重新生成</button>
           <button class="btn btn-danger btn-mini" bindtap="revokeInviteLink">撤销</button>
         </view>
@@ -187,7 +192,10 @@
         <button class="btn btn-primary btn-block" open-type="share" data-kind="visitor">分享访客卡片给微信好友</button>
         <text class="text-muted text-small" style="margin-top:12rpx">有效期至 {{visitorExpires}} · 也可复制路径发给对方</text>
         <view class="tool-row">
-          <button class="btn btn-ghost btn-mini" bindtap="copyVisitorLink">复制路径</button>
+          <button class="btn btn-ghost btn-mini btn-copy" hover-class="ui-hover" bindtap="copyVisitorLink" aria-label="复制访客路径">
+            <image class="ui-icon" src="/assets/icons/copy.png" mode="aspectFit" />
+            <text class="btn-copy-text">路径</text>
+          </button>
           <button class="btn btn-danger btn-mini" bindtap="revokeVisitorLink">撤销链接</button>
         </view>
       </view>

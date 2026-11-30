@@ -36,7 +36,10 @@
     <text class="section-title">{{exportFallback ? '复制导出内容' : '文件已生成'}}</text>
     <text class="text-muted text-small export-note">{{exportFallback ? '当前环境无法生成文件，可将内容复制后另行保存。' : '文件已保存在本机，以下是文件路径。'}}</text>
     <text class="export-path" selectable="true" wx:if="{{!exportFallback}}">{{exportPath}}</text>
-    <button class="btn btn-ghost btn-block export-button" disabled="{{copying}}" bindtap="copyExport">{{copying ? '复制中…' : (exportFallback ? '复制内容' : '复制文件路径')}}</button>
+    <button class="btn btn-ghost btn-block btn-copy export-button" hover-class="ui-hover" disabled="{{copying}}" bindtap="copyExport">
+      <image class="ui-icon" src="/assets/icons/copy.png" mode="aspectFit" />
+      <text class="btn-copy-text">{{copying ? '复制中…' : (exportFallback ? '复制内容' : '复制文件路径')}}</text>
+    </button>
     <view class="manual-copy" wx:if="{{manualContent}}">
       <text class="text-muted text-small">长按下方内容，选择并复制。</text>
       <textarea class="manual-content" value="{{manualContent}}" maxlength="-1" />

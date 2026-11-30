@@ -235,7 +235,9 @@
         <text class="text-muted text-small" wx:if="{{item.note}}">{{item.note}}</text>
       </view>
       <text class="rec-value">{{item.valueText}}</text>
-      <view class="rec-del" data-id="{{item.id}}" bindtap="removeWeight" hover-class="ui-hover">删除</view>
+      <view class="rec-del" data-id="{{item.id}}" bindtap="removeWeight" hover-class="ui-hover" aria-label="删除这条体重记录">
+        <image class="ui-icon" src="/assets/icons/trash.png" mode="aspectFit" />
+      </view>
     </view>
   </view>
 

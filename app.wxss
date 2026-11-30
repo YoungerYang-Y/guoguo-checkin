@@ -534,3 +534,15 @@ button::after { border: none; }
   font-size: var(--fs-aux, 24rpx);
   color: var(--c-muted, #6B7280);
 }
+
+/* 图标按钮：父级保持 88rpx 触区，image 只负责视觉，颜色随 PNG 内置色 */
+.ui-icon { display: block; width: 36rpx; height: 36rpx; }
+.mini-action.icon-only { min-width: 88rpx; padding: 0 16rpx; }
+button.btn-copy {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 88rpx; min-height: 88rpx; padding: 0 24rpx;
+  box-sizing: border-box;
+}
+button.btn-block.btn-copy { display: flex; width: 100%; }
+button.btn-copy .ui-icon { width: 32rpx; height: 32rpx; }
+.btn-copy-text { margin-left: 8rpx; }
