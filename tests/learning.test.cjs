@@ -565,3 +565,15 @@ test('内容库新增按钮位置：搜索框下方、标签筛选之前', () =>
   assert.ok(wxss.includes('.tool-card .action-row') && wxss.includes('margin-top: var(--sp-3, 24rpx)'), '新增按钮与搜索框之间缺少留白');
 });
 
+test('内容库回收站切换：收进卡头右侧且弱化，不再独占整行', () => {
+  const wxml = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxml'), 'utf8');
+  const wxss = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxss'), 'utf8');
+  const headEnd = wxml.indexOf('</view>', wxml.indexOf('class="card-head"'));
+  const toggle = wxml.indexOf('class="recycle-toggle"');
+  assert.ok(toggle > 0 && toggle < headEnd, '回收站切换未收进卡片标题行');
+  assert.ok(!/recycle-toggle[^>]*>\s*<text>\{\{showDeleted.*?<\/text>\s*<\/view>[\s\S]{0,80}form-field search-field/.test(wxml.slice(headEnd)), '切换仍独占搜索框上方一行');
+  assert.ok(wxss.includes('.recycle-toggle') && wxss.includes('font-size: var(--fs-aux, 24rpx)'), '切换未弱化为小字');
+  assert.ok(!wxml.includes('class="recycle-toggle" wx:if="{{canManage}}"'), '切换仍为旧整行块');
+  assert.ok(wxml.includes('查看已删除') && wxml.includes('返回内容库'), '切换文案缺失');
+});
+

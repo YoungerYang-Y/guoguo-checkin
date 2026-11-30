@@ -114,15 +114,15 @@
       <view class="card tool-card">
         <view class="card-head">
           <text class="section-title">{{showDeleted ? '回收站' : '全部内容'}}</text>
-          <text class="text-muted text-small">{{showDeleted ? '仅管理档可见' : '按类型 / 标签筛选'}}</text>
+          <view wx:if="{{canManage}}" class="recycle-toggle" hover-class="ui-hover" bindtap="toggleDeleted">
+            <text>{{showDeleted ? '‹ 返回内容库' : '查看已删除 ›'}}</text>
+          </view>
+          <text wx:else class="text-muted text-small">{{showDeleted ? '仅管理档可见' : '按类型 / 标签筛选'}}</text>
         </view>
         <view class="chip-row filters">
           <view class="chip {{typeFilter === item.key ? 'active' : ''}}" hover-class="ui-hover"
                 wx:for="{{typeFilters}}" wx:key="key"
                 data-type="{{item.key}}" bindtap="setTypeFilter">{{item.label}}</view>
-        </view>
-        <view class="recycle-toggle" wx:if="{{canManage}}" hover-class="ui-hover" bindtap="toggleDeleted">
-          <text>{{showDeleted ? '‹ 返回内容库' : '查看已删除 ›'}}</text>
         </view>
         <view class="form-field search-field" wx:if="{{!showDeleted}}">
           <input class="field-input {{focusField === 'keyword' ? 'is-focus' : ''}}"

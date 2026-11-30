@@ -152,4 +152,9 @@
 }
 .form-label { margin: var(--sp-3, 24rpx) 0 var(--sp-1, 8rpx); font-size: var(--fs-body, 28rpx); font-weight: 600; color: var(--c-text-sub, #4A5568); }
 .sheet-actions { display: flex; gap: var(--sp-2, 16rpx); margin-top: var(--sp-3, 24rpx); }
-.recycle-toggle { display: flex; align-items: center; justify-content: flex-end; min-height: 88rpx; margin-top: var(--sp-2, 16rpx); font-size: var(--fs-body, 28rpx); color: var(--c-brand, #EC5B8C); }
+/* 回收站切换：收进卡头右侧，小字弱化，用 padding 撑点击区而不撑高标题行 */
+.recycle-toggle {
+  display: flex; align-items: center; justify-content: flex-end;
+  padding: var(--sp-2, 16rpx) 0 var(--sp-2, 16rpx) var(--sp-2, 16rpx);
+  font-size: var(--fs-aux, 24rpx); color: var(--c-muted, #6B7280);
+}
