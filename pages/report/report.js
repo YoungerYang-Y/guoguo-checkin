@@ -3,6 +3,11 @@ const store = require('../../utils/store.js');
 const D = require('../../utils/date.js');
 
 const COLORS = { guoguo: '#F58AAE', papa: '#61DDAA', mama: '#F6BD16' };
+// canvas 2d 的 strokeStyle/fillStyle 必须拿真实 hex，不能用 CSS 变量；
+// 下面三个值与 app.wxss 的成员/线色 token 对齐（--c-member-* / --c-line-strong / --c-muted），改色板时同步这里。
+const CANVAS_GRID = '#e5e8eb';
+const CANVAS_LABEL = '#646a73';
+const COLOR_FALLBACK = '#9aa0a6'; // 未知成员兜底灰（与 --c-muted 同族）
 const app = getApp();
 
 Page({
@@ -25,6 +30,7 @@ Page({
     canPrev: true,
     canNext: false,
     report: null,
+    focusCard: null,
     summaryCards: [],
     // 成员卡片：报表视图与对比视图共用同一份数据，避免两次计算
     memberCards: [],
@@ -69,7 +75,7 @@ Page({
       const r = report.members[m.id] || {};
       const dims = r.dims;
       return {
-        id: m.id, name: m.name, color: COLORS[m.id] || '#9aa0a6',
+        id: m.id, name: m.name, color: COLORS[m.id] || COLOR_FALLBACK,
         index: dims ? dims.index : null,
         valid: !!r.valid,
         gap: dims ? dims.gap : null,
@@ -94,13 +100,18 @@ Page({
       { label: '有效打卡日', value: report.members.guoguo.effectiveDays, unit: '天' },
     ];
     const invalid = memberCards.filter(c => !c.valid);
+    // 本期重点：果果指数越高越好（gap = 100 - index）；样本不足则不拿指数误导，退回完成项总数。
+    const gg = memberCards.find(c => c.id === 'guoguo');
+    const focusCard = gg && gg.valid
+      ? { value: gg.index, unit: '分', label: '果果本期指数', hint: '完成 ' + report.totalDone + ' 项 · 全勤 ' + report.fullDays + ' 天' }
+      : { value: report.totalDone, unit: '项', label: '本期完成项', hint: '样本不足，暂不作指数结论' };
     // 当前周期不允许再向后翻
     const curStart = type === 'week' ? D.weekStart(D.today()) : (type === 'month' ? D.monthStart(D.today()) : D.yearStart(D.today()));
     const anchorStart = type === 'week' ? D.weekStart(this.data.anchor) : (type === 'month' ? D.monthStart(this.data.anchor) : D.yearStart(this.data.anchor));
     const hasData = memberCards.some(c => c.valid);
 
     this.setData({
-      report, memberCards, summaryCards, hasData,
+      report, memberCards, summaryCards, focusCard, hasData,
       key: report.key, title: report.title,
       loading: false,
       canNext: anchorStart < curStart,
@@ -169,13 +180,13 @@ Page({
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.closePath();
-        ctx.strokeStyle = '#e5e8eb'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = CANVAS_GRID; ctx.lineWidth = 1; ctx.stroke();
       }
       // 轴线
       for (let i = 0; i < N; i++) {
         ctx.beginPath(); ctx.moveTo(cx, cy);
         ctx.lineTo(cx + R * Math.cos(angle(i)), cy + R * Math.sin(angle(i)));
-        ctx.strokeStyle = '#e5e8eb'; ctx.stroke();
+        ctx.strokeStyle = CANVAS_GRID; ctx.stroke();
       }
       // 各成员多边形
       validMembers.forEach(m => {
@@ -190,7 +201,7 @@ Page({
         ctx.strokeStyle = m.color; ctx.lineWidth = 2; ctx.stroke();
       });
       // 顶点标签
-      ctx.fillStyle = '#646a73'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = CANVAS_LABEL; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
       const labels = ['完成率', '连续性', '目标达成', '广度'];
       labels.forEach((l, i) => {
         const x = cx + (R + 20) * Math.cos(angle(i));

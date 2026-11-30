@@ -5,10 +5,10 @@
 .period-nav { display: flex; align-items: center; justify-content: space-between; padding: 8rpx 16rpx 20rpx; }
 .nav-btn {
   width: 88rpx; height: 88rpx; display: flex; align-items: center; justify-content: center;
-  font-size: 48rpx; color: var(--c-brand);
+  font-size: var(--fs-num, 44rpx); color: var(--c-brand);
 }
-.nav-btn.disabled { color: var(--c-line-strong); }
-.period-title { font-size: 36rpx; font-weight: 600; }
+.nav-btn.is-disabled { color: var(--c-line-strong); opacity: 0.45; }
+.period-title { font-size: var(--fs-h2, 36rpx); font-weight: 600; }
 
 .sample-banner {
   padding: 20rpx 24rpx; margin-bottom: 20rpx; border-radius: 12rpx;
@@ -21,7 +21,7 @@
   font-size: 52rpx; font-weight: 700; color: var(--c-brand); line-height: 1.1;
   font-feature-settings: "tnum"; font-variant-numeric: tabular-nums;
 }
-.summary-label { font-size: 24rpx; color: var(--c-muted); margin-top: 8rpx; }
+.summary-label { font-size: var(--fs-aux, 24rpx); color: var(--c-muted); margin-top: var(--sp-1, 8rpx); }
 
 .member-card { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 2rpx solid var(--c-fill); }
 .member-card:last-child { border-bottom: none; }
@@ -37,17 +37,17 @@
   font-size: 44rpx; font-weight: 700; color: var(--c-brand); line-height: 1;
   font-feature-settings: "tnum"; font-variant-numeric: tabular-nums;
 }
-.score-delta { font-size: 22rpx; margin-top: 6rpx; }
+.score-delta { font-size: var(--fs-aux, 24rpx); margin-top: 6rpx; }
 .score-delta.up { color: var(--c-danger); }
 .score-delta.down { color: var(--c-success); }
 .score-delta.basic { color: var(--c-muted); }
 
 .highlight { display: flex; align-items: center; padding: 14rpx 0; font-size: 28rpx; }
-.highlight-icon { color: #f6bd16; margin-right: 14rpx; font-size: 32rpx; }
+.highlight-icon { color: var(--c-member-other); margin-right: 14rpx; font-size: var(--fs-title, 32rpx); }
 
 /* ===== 一级视图切换：报表 / 对比（下划线样式，与下方 pill 式周期切换形成层级差异） ===== */
 .view-tabs { display: flex; padding: 4rpx 8rpx 0; }
-.view-tab { position: relative; padding: 12rpx 4rpx 18rpx; margin-right: 44rpx; font-size: 32rpx; color: #8a8f96; }
+.view-tab { position: relative; padding: 12rpx 4rpx 18rpx; margin-right: 44rpx; font-size: var(--fs-title, 32rpx); color: var(--c-muted); }
 .view-tab.active { color: var(--c-brand); font-weight: 600; }
 .view-tab.active::after {
   content: ''; position: absolute; left: 4rpx; right: 4rpx; bottom: 6rpx;
@@ -72,20 +72,47 @@
   font-size: 44rpx; font-weight: 700; line-height: 1;
   font-feature-settings: "tnum"; font-variant-numeric: tabular-nums;
 }
-.rank-delta { font-size: 22rpx; margin-top: 6rpx; }
+.rank-delta { font-size: var(--fs-aux, 24rpx); margin-top: 6rpx; }
 .rank-delta.up { color: var(--c-danger); }
 .rank-delta.down { color: var(--c-success); }
 .rank-delta.basic { color: var(--c-muted); }
 
 .dim-block { padding: 16rpx 0; border-bottom: 2rpx solid var(--c-line-soft); }
 .dim-block:last-child { border-bottom: none; }
-.dim-title { font-size: 26rpx; font-weight: 600; color: #4e5359; }
+.dim-title { font-size: var(--fs-label, 26rpx); font-weight: 600; color: var(--c-text-sub); }
 .dim-line { display: flex; align-items: center; margin-top: 12rpx; }
-.dim-name { width: 70rpx; font-size: 24rpx; color: var(--c-muted); }
-.dim-bar { flex: 1; height: 16rpx; background: #F4ECEF; border-radius: 8rpx; margin: 0 16rpx; overflow: hidden; }
+.dim-name { width: 70rpx; font-size: var(--fs-aux, 24rpx); color: var(--c-muted); }
+.dim-bar { flex: 1; height: 16rpx; background: var(--c-fill); border-radius: var(--sp-1, 8rpx); margin: 0 var(--sp-2, 16rpx); overflow: hidden; }
 .dim-fill { height: 100%; border-radius: 8rpx; }
-.dim-val { width: 64rpx; text-align: right; font-size: 24rpx; color: var(--c-muted); }
+.dim-val { width: 64rpx; text-align: right; font-size: var(--fs-aux, 24rpx); color: var(--c-muted); }
 
 .advice-block { padding: 14rpx 0; border-bottom: 2rpx solid var(--c-fill); }
 .parent-name { font-size: 28rpx; font-weight: 600; }
-.advice-item { font-size: 26rpx; color: #4e5359; line-height: 1.6; margin-top: 10rpx; }
+.advice-item { font-size: var(--fs-label, 26rpx); color: var(--c-text-sub); line-height: 1.6; margin-top: 10rpx; }
+
+
+/* 周期类型 + 翻页合并为一行：周期 tab 靠左、翻页靠右，省下一整行首屏空间 */
+.control-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: var(--sp-2, 16rpx);
+}
+.control-bar .type-tabs { flex: 1; margin-bottom: 0; margin-right: var(--sp-1, 8rpx); }
+.control-bar .period-nav { flex: 0 0 auto; padding: 0; }
+.control-bar .period-title { font-size: var(--fs-body, 28rpx); white-space: nowrap; margin: 0 var(--sp-1, 8rpx); }
+
+/* 本期重点：主数字一眼可见，四宫格退为细节补充 */
+.focus-hero {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--sp-3, 24rpx) var(--sp-4, 32rpx);
+  margin-bottom: var(--sp-2, 16rpx);
+  background: var(--c-brand-soft); border-radius: var(--r-md, 16rpx);
+}
+.focus-main { display: flex; flex-direction: column; }
+.focus-label { font-size: var(--fs-body, 28rpx); font-weight: 600; color: var(--c-ink, #33262E); }
+.focus-hint { margin-top: 6rpx; font-size: var(--fs-aux, 24rpx); color: var(--c-muted, #6B7280); }
+.focus-side { display: flex; align-items: baseline; color: var(--c-brand); }
+.focus-value {
+  font-size: var(--fs-num, 44rpx); font-weight: 700; line-height: 1;
+  font-feature-settings: "tnum"; font-variant-numeric: tabular-nums;
+}
+.focus-unit { margin-left: 4rpx; font-size: var(--fs-aux, 24rpx); color: var(--c-muted, #6B7280); }

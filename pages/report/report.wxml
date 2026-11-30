@@ -5,29 +5,52 @@
           data-view="{{item.key}}" hover-class="ui-hover" bindtap="switchView">{{item.label}}</view>
   </view>
 
-  <!-- 周期类型切换 -->
-  <view class="type-tabs">
-    <view wx:for="{{types}}" wx:key="key" class="type-tab {{type === item.key ? 'active' : ''}}"
-          data-key="{{item.key}}" bindtap="setType" hover-class="ui-hover">{{item.label}}</view>
+  <!-- 周期类型 + 翻页合并一行：省下一整行首屏空间（两个视图共用同一周期） -->
+  <view class="control-bar">
+    <view class="type-tabs">
+      <view wx:for="{{types}}" wx:key="key" class="type-tab {{type === item.key ? 'active' : ''}}"
+            data-key="{{item.key}}" bindtap="setType" hover-class="ui-hover">{{item.label}}</view>
+    </view>
+    <view class="period-nav">
+      <text class="nav-btn {{canPrev ? '' : 'is-disabled'}}" hover-class="ui-hover" bindtap="prevPeriod">‹</text>
+      <text class="period-title">{{title}}</text>
+      <text class="nav-btn {{canNext ? '' : 'is-disabled'}}" hover-class="ui-hover" bindtap="nextPeriod">›</text>
+    </view>
   </view>
 
-  <!-- 周期翻页（两个视图共用同一周期） -->
-  <view class="period-nav">
-    <text class="nav-btn" hover-class="ui-hover" bindtap="prevPeriod">‹</text>
-    <text class="period-title">{{title}}</text>
-    <text class="nav-btn {{canNext ? '' : 'disabled'}}" hover-class="ui-hover" bindtap="nextPeriod">›</text>
-  </view>
-
-  <view class="loading-block" wx:if="{{loading}}">正在生成报表…</view>
+  <!-- 加载态：转圈 + 骨架卡，切周期时不再白屏闪一下 -->
+  <block wx:if="{{loading}}">
+    <view class="loading-block">正在生成报表…</view>
+    <view class="card">
+      <view class="sk-line sk-w55"></view>
+      <view class="sk-line sk-w100"></view>
+      <view class="sk-line sk-w85"></view>
+    </view>
+    <view class="card">
+      <view class="sk-line sk-w40"></view>
+      <view class="sk-line sk-w100"></view>
+      <view class="sk-line sk-w70"></view>
+    </view>
+  </block>
 
   <!-- ===== 报表视图 ===== -->
   <block wx:if="{{!loading && view === 'report' && report}}">
     <!-- 样本不足提示 -->
     <view class="sample-banner" wx:if="{{sampleNote}}">{{sampleNote}}</view>
 
-    <!-- 概览 -->
+    <!-- 概览：本期重点主数字 + 四宫格细节 -->
     <view class="card">
       <text class="section-title">本期概览</text>
+      <view class="focus-hero">
+        <view class="focus-main">
+          <text class="focus-label">{{focusCard.label}}</text>
+          <text class="focus-hint">{{focusCard.hint}}</text>
+        </view>
+        <view class="focus-side">
+          <text class="focus-value">{{focusCard.value}}</text>
+          <text class="focus-unit">{{focusCard.unit}}</text>
+        </view>
+      </view>
       <view class="summary-grid">
         <view class="summary-item" wx:for="{{summaryCards}}" wx:key="label">
           <text class="summary-value">{{item.value}}</text>
@@ -74,59 +97,71 @@
   <block wx:if="{{!loading && view === 'compare'}}">
     <view class="sample-banner" wx:if="{{sampleNote}}">{{sampleNote}}</view>
 
-    <!-- 四维雷达图 -->
-    <view class="card radar-card" wx:if="{{hasData}}">
-      <text class="section-title">四维雷达图</text>
-      <view class="radar-wrap">
-        <canvas type="2d" id="radar" class="radar"></canvas>
-      </view>
-      <view class="legend">
-        <view class="legend-item" wx:for="{{memberCards}}" wx:for-item="m" wx:key="id">
-          <view class="legend-dot" style="background:{{m.color}}"></view>
-          <text class="text-small">{{m.name}}</text>
+    <!-- 有数据才显示雷达 / 排行 / 维度 / 建议，否则统一空态，避免一片灰杠 -->
+    <block wx:if="{{hasData}}">
+      <!-- 四维雷达图 -->
+      <view class="card radar-card">
+        <text class="section-title">四维雷达图</text>
+        <view class="radar-wrap">
+          <canvas type="2d" id="radar" class="radar"></canvas>
+        </view>
+        <view class="legend">
+          <view class="legend-item" wx:for="{{memberCards}}" wx:for-item="m" wx:key="id">
+            <view class="legend-dot" style="background:{{m.color}}"></view>
+            <text class="text-small">{{m.name}}</text>
+          </view>
         </view>
       </view>
-    </view>
 
-    <!-- 指数排行 -->
-    <view class="card">
-      <text class="section-title">指数排行</text>
-      <view class="rank-row" wx:for="{{memberCards}}" wx:for-item="m" wx:key="id">
-        <view class="rank-badge" style="background:{{m.color}}">{{m.valid ? m.rank : '—'}}</view>
-        <view class="rank-info">
-          <text class="rank-name">{{m.name}}</text>
-          <text class="text-muted text-small" wx:if="{{m.valid}}">进步空间 {{m.gap}}</text>
-          <text class="text-muted text-small" wx:else>样本不足</text>
-        </view>
-        <view class="rank-score">
-          <text class="rank-num" style="color:{{m.color}}" wx:if="{{m.valid}}">{{m.index}}</text>
-          <text class="rank-num text-muted" wx:else>—</text>
-          <text class="rank-delta {{m.trend}}" wx:if="{{m.delta !== null}}">
-            {{m.delta > 0 ? '明显进步 +' : (m.delta < 0 ? '明显退步 ' : '基本持平 ')}}{{m.valid ? m.delta : ''}}
-          </text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 维度横向对比 -->
-    <view class="card" wx:if="{{hasData}}">
-      <text class="section-title">维度对比</text>
-      <view class="dim-block" wx:for="{{dimNames}}" wx:for-item="dn" wx:for-index="di" wx:key="*this">
-        <text class="dim-title">{{dn}}</text>
-        <view class="dim-line" wx:for="{{memberCards}}" wx:for-item="m" wx:key="id" wx:if="{{m.valid}}">
-          <text class="dim-name">{{m.name}}</text>
-          <view class="dim-bar"><view class="dim-fill" style="width:{{m.dims[di]}}%;background:{{m.color}}"></view></view>
-          <text class="dim-val">{{m.dims[di]}}</text>
+      <!-- 指数排行 -->
+      <view class="card">
+        <text class="section-title">指数排行</text>
+        <view class="rank-row" wx:for="{{memberCards}}" wx:for-item="m" wx:key="id">
+          <view class="rank-badge" style="background:{{m.color}}">{{m.rank || '—'}}</view>
+          <view class="rank-info">
+            <text class="rank-name">{{m.name}}</text>
+            <text class="text-muted text-small" wx:if="{{m.valid}}">进步空间 {{m.gap}}</text>
+            <text class="text-muted text-small" wx:else>样本不足</text>
+          </view>
+          <view class="rank-score">
+            <text class="rank-num" style="color:{{m.color}}" wx:if="{{m.valid}}">{{m.index}}</text>
+            <text class="rank-num text-muted" wx:else>—</text>
+            <text class="rank-delta {{m.trend}}" wx:if="{{m.delta !== null}}">
+              {{m.delta > 0 ? '明显进步 +' : (m.delta < 0 ? '明显退步 ' : '基本持平 ')}}{{m.valid ? m.delta : ''}}
+            </text>
+          </view>
         </view>
       </view>
-    </view>
 
-    <!-- 进步空间建议 -->
-    <view class="card">
-      <text class="section-title">主要进步空间与建议</text>
-      <view class="advice-block" wx:for="{{memberCards}}" wx:for-item="m" wx:key="id" wx:if="{{m.valid}}">
-        <text class="parent-name" style="color:{{m.color}}">{{m.name}} · 短板：{{m.low}}</text>
-        <view class="advice-item" wx:for="{{m.advice}}" wx:for-item="txt" wx:key="*this">• {{txt}}</view>
+      <!-- 维度横向对比 -->
+      <view class="card">
+        <text class="section-title">维度对比</text>
+        <view class="dim-block" wx:for="{{dimNames}}" wx:for-item="dn" wx:for-index="di" wx:key="*this">
+          <text class="dim-title">{{dn}}</text>
+          <view class="dim-line" wx:for="{{memberCards}}" wx:for-item="m" wx:key="id" wx:if="{{m.valid}}">
+            <text class="dim-name">{{m.name}}</text>
+            <view class="dim-bar"><view class="dim-fill" style="width:{{m.dims[di]}}%;background:{{m.color}}"></view></view>
+            <text class="dim-val">{{m.dims[di]}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 进步空间建议 -->
+      <view class="card">
+        <text class="section-title">主要进步空间与建议</text>
+        <view class="advice-block" wx:for="{{memberCards}}" wx:for-item="m" wx:key="id" wx:if="{{m.valid}}">
+          <text class="parent-name" style="color:{{m.color}}">{{m.name}} · 短板：{{m.low}}</text>
+          <view class="advice-item" wx:for="{{m.advice}}" wx:for-item="txt" wx:key="*this">• {{txt}}</view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 统一空态 -->
+    <view class="card" wx:else>
+      <view class="empty-block">
+        <view class="empty-mark"></view>
+        <text class="empty-title">样本不足，暂不作对比结论</text>
+        <text class="empty-desc">需至少一位成员达到最低有效打卡天数，才会生成指数与四维对比</text>
       </view>
     </view>
   </block>
