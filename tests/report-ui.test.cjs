@@ -6,8 +6,8 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 
-// ---------- 静态结构：只检查字面量，避免因正则转义失手 ----------
-test('报表视觉B：控件合并一行、加载骨架、本期重点、对比空态与禁用态齐全', () => {
+// ---------- 静态结构：C1 一页到底 ----------
+test('报表C1：无双视图切换、控件一行、骨架与禁用态齐全', () => {
   const wxml = fs.readFileSync(path.join(root, 'pages/report/report.wxml'), 'utf8');
   const wxss = fs.readFileSync(path.join(root, 'pages/report/report.wxss'), 'utf8');
   const detailCss = fs.readFileSync(path.join(root, 'pages/report-detail/report-detail.wxss'), 'utf8');
@@ -19,22 +19,25 @@ test('报表视觉B：控件合并一行、加载骨架、本期重点、对比�
   const barEnd = wxml.indexOf('<!-- 加载态', bar);
   assert.ok(bar >= 0 && types > bar && nav > types && nav < barEnd, '周期类型与翻页未合并到同一行');
 
+  // 双视图切换已取消
+  assert.ok(!wxml.includes('view-tabs') && !wxml.includes('switchView'), '仍残留报表/对比双视图切换');
+  assert.ok(!wxml.includes('sample-banner') && !wxml.includes('sample-mark'), '仍残留警示条');
+
   // 加载骨架（复用全局 .sk-line）
   assert.ok(wxml.includes('class="loading-block"') && wxml.includes('class="sk-line sk-w55"'), '加载骨架缺失');
 
-  // 本期重点在概览卡内、四宫格之前
-  const overview = wxml.indexOf('本期概览');
-  const focus = wxml.indexOf('class="focus-hero"');
-  const grid = wxml.indexOf('class="summary-grid"');
-  assert.ok(overview >= 0 && focus > overview && grid > focus, '本期重点未置于概览卡内四宫格之前');
-  assert.ok(wxml.includes('{{focusCard.value}}') && wxml.includes('{{focusCard.label}}'), '本期重点未绑定数据');
+  // 四段结构：结论区 → 三人条形 → 雷达 → 建议，且雷达区可被详情页定位
+  const conclusion = wxml.indexOf('class="conclusion-label"');
+  const member = wxml.indexOf('class="member-row"');
+  const radar = wxml.indexOf('id="radar-section"');
+  const advice = wxml.indexOf('class="advice-block"');
+  assert.ok(conclusion >= 0 && member > conclusion && radar > member && advice > radar, '四段结构顺序错误');
+  assert.ok(wxml.includes('wx:if="{{hasData}}"'), '雷达/建议缺少有数据守门');
+  assert.ok(wxml.includes('class="detail-entry"'), '详情文字入口缺失');
 
-  // 对比视图：有数据才渲染四块内容，否则统一空态
-  const compare = wxml.indexOf("view === 'compare'");
-  const hasDataGate = wxml.indexOf('wx:if="{{hasData}}"', compare);
-  const empty = wxml.indexOf('样本不足，暂不作对比结论', compare);
-  assert.ok(compare >= 0 && hasDataGate > compare && empty > hasDataGate, '对比视图缺少有数据守门或统一空态');
-  assert.ok(wxml.includes('class="empty-block"') && wxml.includes('class="empty-desc"'), '空态未复用全局组件');
+  // 样本不足走进度引导，不铺 0 矩阵
+  assert.ok(wxml.includes('{{progress.needDays}}') && wxml.includes('{{progress.pct}}'), '样本不足进度引导缺失');
+  assert.ok(wxml.includes('{{item.barPct}}') && wxml.includes('{{item.barLabel}}'), '三人横向条形未绑定数据');
 
   // 翻页禁用态口径与日历页一致（is-disabled，不是旧 disabled）
   assert.ok(wxml.includes('canNext ? \'\' : \'is-disabled\''), 'next 禁用态口径错误');
@@ -47,13 +50,13 @@ test('报表视觉B：控件合并一行、加载骨架、本期重点、对比�
   assert.equal(bare(wxss).length, 0, '报表页仍有裸色: ' + bare(wxss).join(' | '));
   assert.equal(bare(detailCss).length, 0, '详情页仍有裸色: ' + bare(detailCss).join(' | '));
 
-  // 新增样式与字号归阶
-  assert.ok(wxss.includes('.control-bar') && wxss.includes('.focus-hero'), '合并行/重点样式缺失');
-  assert.ok(!wxss.includes('font-size: 22rpx') && !wxss.includes('font-size: 48rpx'), '报表页字号未归阶');
+  // 字号归阶、无野值
+  assert.ok(wxss.includes('.control-bar') && wxss.includes('.focus-hero'), '控件行/结论区样式缺失');
+  assert.ok(!wxss.includes('font-size: 22rpx') && !wxss.includes('font-size: 48rpx') && !wxss.includes('font-size: 52rpx'), '报表页字号未归阶');
   assert.ok(!detailCss.includes('font-size: 22rpx'), '详情页字号未归阶');
 });
 
-// ---------- 运行时：mock 页面逻辑，验证重点数字与样本不足兜底 ----------
+// ---------- 运行时：mock 页面逻辑，验证进度引导与焦点数字兜底 ----------
 function makeReport(guoguoValid) {
   const dims = { index: 82, gap: 18, completion: 80, continuity: 85, goal: 75, breadth: 90 };
   const base = {
@@ -106,18 +109,32 @@ function loadPage(guoguoValid) {
   return page;
 }
 
-test('报表视觉B：果果样本有效时本期重点取指数，样本不足退回完成项总数', () => {
+test('报表C1：果果样本有效时焦点取指数，三人条形按指数', () => {
   const good = loadPage(true);
   assert.equal(good.data.focusCard.value, 82, '有效样本应显示果果指数');
   assert.equal(good.data.focusCard.label, '果果本期指数');
   assert.equal(good.data.focusCard.unit, '分');
   assert.equal(good.data.hasData, true);
   assert.equal(good.data.focusCard.hint.includes('完成 12 项'), true, '重点副文案未带本期完成项');
+  const gg = good.data.memberCards.find(c => c.id === 'guoguo');
+  assert.equal(gg.barPct, 82, '有效样本条形应为指数');
+  assert.equal(gg.barLabel, '82');
+});
 
+test('报表C1：样本不足走进度引导，三人条形按有效天数，不铺大 0', () => {
   const bad = loadPage(false);
-  assert.equal(bad.data.focusCard.value, 12, '样本不足应退回完成项总数');
-  assert.equal(bad.data.focusCard.label, '本期完成项');
-  assert.equal(bad.data.focusCard.unit, '项');
   assert.equal(bad.data.hasData, false);
-  assert.equal(bad.data.focusCard.hint, '样本不足，暂不作指数结论');
+  assert.equal(bad.data.progress.recorded, 1, '进度已记录天数错误');
+  assert.equal(bad.data.progress.minDays, 3, '进度最低天数错误');
+  assert.equal(bad.data.progress.needDays, 2, '还差天数错误');
+  assert.equal(bad.data.progress.pct, 33, '进度百分比错误');
+  assert.equal(bad.data.progress.totalDone, 12, '进度完成项错误');
+  const gg = bad.data.memberCards.find(c => c.id === 'guoguo');
+  assert.equal(gg.barPct, 33, '样本不足条形应为有效天数占比');
+  assert.equal(gg.barLabel, '1/3');
+});
+
+test('报表C1：周期类型提供单字短标签，切换一步到位', () => {
+  const good = loadPage(true);
+  assert.deepEqual(good.data.types.map(t => t.short), ['周', '月', '年'], '周期短标签缺失');
 });

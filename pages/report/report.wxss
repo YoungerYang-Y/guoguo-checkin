@@ -1,120 +1,106 @@
-/* ===== 周期选择：类型 pill + 翻页合并一行 ===== */
-.type-tabs { display: flex; background: var(--c-surface); border-radius: var(--r-sm); padding: var(--sp-1); margin-bottom: var(--sp-2); }
-.type-tab { flex: 1; text-align: center; padding: 18rpx 0; font-size: var(--fs-body); color: var(--c-muted); border-radius: 10rpx; }
-.type-tab.active { background: var(--c-brand); color: var(--c-on-brand); font-weight: 600; }
+/* ===== C1 一页到底：无视图切换、无警示条、无粉色标题条 =====
+   一屏一个焦点：结论区唯一品牌色数字；其余信息统一 ink 主色，
+   成员色只留在小徽章与条形编码上。全部字号/间距/颜色归 token。 */
 
-.period-nav { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-1) var(--sp-2) var(--sp-2); }
+/* 周期控件：文字 tab + 翻页合并一行 */
+.control-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: var(--sp-3);
+}
+.type-tabs { display: flex; gap: var(--sp-2); flex: 1; min-width: 0; }
+.type-tab {
+  position: relative; padding: var(--sp-1) 0; font-size: var(--fs-body);
+  color: var(--c-muted);
+}
+.type-tab.active { color: var(--c-brand); font-weight: 600; }
+.type-tab.active::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 6rpx; border-radius: 4rpx; background: var(--c-brand);
+}
+.period-nav { display: flex; align-items: center; flex: 0 0 auto; }
 .nav-btn {
   width: 88rpx; height: 88rpx; display: flex; align-items: center; justify-content: center;
-  font-size: var(--fs-num); color: var(--c-brand);
+  font-size: var(--fs-h2); color: var(--c-brand);
 }
 .nav-btn.is-disabled { color: var(--c-line-strong); opacity: 0.45; }
-.period-title { font-size: var(--fs-h2); font-weight: 600; }
+.period-title { font-size: var(--fs-body); white-space: nowrap; margin: 0 var(--sp-1); }
 
-.sample-banner {
-  display: flex; align-items: center;
-  padding: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-2); border-radius: var(--r-sm);
-  background: var(--c-fill-soft); color: var(--c-text-sub); font-size: var(--fs-aux); line-height: 1.5;
-}
-.sample-mark {
-  width: 28rpx; height: 28rpx; border-radius: 50%; margin-right: var(--sp-1); flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--c-warn); color: var(--c-surface); font-size: var(--fs-caption); font-weight: 600;
+/* 本页标题条去品牌色左边框：一屏只留结论区一个焦点 */
+.page .section-title {
+  border-left: none; padding-left: 0; margin: 0;
+  font-size: var(--fs-body); font-weight: 600; color: var(--c-ink);
 }
 
-/* ===== 概览：一个焦点数字做主角，四项细节降级为脚注 =====
-   数字分级：焦点 fs-num(44) > 指数 fs-h2(36) > 细节 fs-text(30)；
-   颜色收敛：只有焦点数字用品牌色，其余一律 ink 主色，成员色只留小徽章/进度条。*/
-.focus-hero {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: var(--sp-3) var(--sp-4);
-  margin-bottom: var(--sp-2);
-  background: var(--c-brand-soft); border-radius: var(--r-md);
+/* ① 结论区 */
+.conclusion-label { font-size: var(--fs-aux); color: var(--c-muted); }
+.focus-hero { display: flex; align-items: baseline; margin-top: var(--sp-1); }
+.focus-value { font-size: var(--fs-num); font-weight: 700; line-height: 1; color: var(--c-brand); }
+.focus-unit { margin-left: var(--sp-1); font-size: var(--fs-aux); color: var(--c-muted); }
+.focus-tail { margin-left: var(--sp-2); font-size: var(--fs-body); color: var(--c-ink); }
+.conclusion-hint { display: block; margin-top: var(--sp-2); font-size: var(--fs-aux); color: var(--c-muted); line-height: 1.5; }
+.progress-track {
+  height: 12rpx; margin-top: var(--sp-2); border-radius: var(--sp-1);
+  background: var(--c-fill); overflow: hidden;
 }
-.focus-copy { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.focus-label { font-size: var(--fs-body); font-weight: 600; color: var(--c-ink); }
-.focus-hint { margin-top: 6rpx; font-size: var(--fs-aux); color: var(--c-muted); line-height: 1.5; }
-.focus-figure { display: flex; align-items: baseline; flex-shrink: 0; margin-left: var(--sp-3); color: var(--c-brand); }
-.focus-value { font-size: var(--fs-num); font-weight: 700; line-height: 1; }
-.focus-unit { margin-left: 4rpx; font-size: var(--fs-aux); color: var(--c-muted); }
+.progress-fill { height: 100%; border-radius: var(--sp-1); background: var(--c-brand); }
 
-.summary-grid { display: flex; flex-wrap: wrap; }
-.summary-item { width: 50%; box-sizing: border-box; padding: var(--sp-2) 0; display: flex; flex-direction: column; align-items: center; }
-.summary-value { font-size: var(--fs-text); font-weight: 600; color: var(--c-ink); line-height: 1.2; }
-.summary-unit { font-size: var(--fs-caption); font-weight: 400; color: var(--c-muted); margin-left: 2rpx; }
-.summary-label { font-size: var(--fs-aux); color: var(--c-muted); margin-top: var(--sp-1); }
-
-/* ===== 三人指数：名字/天数/分数三段，分数统一主色 ===== */
-.member-card { display: flex; align-items: center; padding: var(--sp-2) 0; border-bottom: 2rpx solid var(--c-fill); }
-.member-card:last-child { border-bottom: none; }
-.mem-rank {
-  width: 64rpx; height: 64rpx; border-radius: 50%; flex-shrink: 0;
+/* ② 三个人：横向条形，名字/条/数值三栏对齐 */
+.member-row {
+  display: flex; align-items: center; padding: var(--sp-2) 0;
+  border-bottom: 2rpx solid var(--c-fill);
+}
+.member-row:last-child { border-bottom: none; }
+.member-tag {
+  width: 56rpx; height: 56rpx; border-radius: 50%; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
   color: var(--c-on-brand); font-size: var(--fs-label); font-weight: 600;
 }
 .mem-guoguo { background: var(--c-member-child); }
 .mem-papa { background: var(--c-member-parent); }
 .mem-mama { background: var(--c-member-other); }
-.mem-info { margin-left: var(--sp-2); display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.mem-name { font-size: var(--fs-text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mem-score { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
-.score-num { font-size: var(--fs-h2); font-weight: 700; color: var(--c-ink); line-height: 1; }
-.score-delta { font-size: var(--fs-aux); margin-top: 6rpx; }
-.score-delta.up { color: var(--c-danger); }
-.score-delta.down { color: var(--c-success); }
-.score-delta.basic { color: var(--c-muted); }
-
-.highlight { display: flex; align-items: center; padding: 14rpx 0; font-size: var(--fs-body); }
-.highlight-icon { color: var(--c-brand); margin-right: var(--sp-2); font-size: var(--fs-title); }
-
-/* ===== 一级视图切换：下划线式，与下方 pill 周期切换形成层级差异 ===== */
-.view-tabs { display: flex; padding: 4rpx var(--sp-1) 0; margin-bottom: var(--sp-1); }
-.view-tab { position: relative; padding: 12rpx 4rpx 18rpx; margin-right: var(--sp-5); font-size: var(--fs-title); color: var(--c-muted); }
-.view-tab.active { color: var(--c-brand); font-weight: 600; }
-.view-tab.active::after {
-  content: ''; position: absolute; left: 4rpx; right: 4rpx; bottom: 6rpx;
-  height: 6rpx; border-radius: 4rpx; background: var(--c-brand);
+.member-name {
+  width: 96rpx; flex-shrink: 0; margin-left: var(--sp-2);
+  font-size: var(--fs-label); color: var(--c-ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.member-track {
+  flex: 1; min-width: 0; height: 16rpx; margin: 0 var(--sp-2);
+  border-radius: var(--sp-1); background: var(--c-fill); overflow: hidden;
+}
+.member-fill { height: 100%; border-radius: var(--sp-1); }
+.mem-fill-guoguo { background: var(--c-member-child); }
+.mem-fill-papa { background: var(--c-member-parent); }
+.mem-fill-mama { background: var(--c-member-other); }
+.member-val {
+  width: 104rpx; flex-shrink: 0; text-align: right;
+  font-size: var(--fs-label); color: var(--c-ink);
 }
 
-/* ===== 对比视图 ===== */
+/* ③ 四维雷达 + 维度明细 */
 .radar-card { padding-bottom: var(--sp-2); }
 .radar-wrap { display: flex; justify-content: center; }
 .radar { width: 260rpx; height: 260rpx; }
 .legend { display: flex; justify-content: center; margin-top: var(--sp-1); }
 .legend-item { display: flex; align-items: center; margin: 0 var(--sp-2); }
 .legend-dot { width: 16rpx; height: 16rpx; border-radius: 50%; margin-right: var(--sp-1); }
-
-.rank-row { display: flex; align-items: center; padding: 18rpx 0; border-bottom: 2rpx solid var(--c-fill); }
-.rank-row:last-child { border-bottom: none; }
-.rank-badge { width: 56rpx; height: 56rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--c-on-brand); font-size: var(--fs-label); font-weight: 600; flex-shrink: 0; }
-.rank-info { margin-left: 18rpx; display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.rank-name { font-size: var(--fs-text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rank-score { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
-.rank-num { font-size: var(--fs-h2); font-weight: 700; color: var(--c-ink); line-height: 1; }
-.rank-delta { font-size: var(--fs-aux); margin-top: 6rpx; }
-.rank-delta.up { color: var(--c-danger); }
-.rank-delta.down { color: var(--c-success); }
-.rank-delta.basic { color: var(--c-muted); }
-
 .dim-block { padding: var(--sp-2) 0; border-bottom: 2rpx solid var(--c-line-soft); }
 .dim-block:last-child { border-bottom: none; }
 .dim-title { font-size: var(--fs-label); font-weight: 600; color: var(--c-text-sub); }
 .dim-line { display: flex; align-items: center; margin-top: var(--sp-1); }
-.dim-name { width: 70rpx; font-size: var(--fs-aux); color: var(--c-muted); }
+.dim-name { width: 88rpx; font-size: var(--fs-aux); color: var(--c-muted); }
 .dim-bar { flex: 1; height: 16rpx; background: var(--c-fill); border-radius: var(--sp-1); margin: 0 var(--sp-2); overflow: hidden; }
 .dim-fill { height: 100%; border-radius: var(--sp-1); }
 .dim-val { width: 64rpx; text-align: right; font-size: var(--fs-aux); color: var(--c-muted); }
 
-.advice-block { padding: 14rpx 0; border-bottom: 2rpx solid var(--c-fill); }
+/* ④ 进步建议 */
+.advice-block { padding: var(--sp-2) 0; border-bottom: 2rpx solid var(--c-fill); }
+.advice-block:last-child { border-bottom: none; }
 .parent-name { display: flex; align-items: center; font-size: var(--fs-body); font-weight: 600; color: var(--c-ink); }
 .parent-dot { width: 14rpx; height: 14rpx; border-radius: 50%; margin-right: var(--sp-1); flex-shrink: 0; }
 .advice-item { font-size: var(--fs-label); color: var(--c-text-sub); line-height: 1.6; margin-top: var(--sp-1); }
 
-/* 周期类型 + 翻页合并为一行 */
-.control-bar {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: var(--sp-2);
+/* 详情入口：文字链，不再占一个全宽按钮 */
+.detail-entry {
+  padding: var(--sp-3) 0; text-align: center;
+  font-size: var(--fs-body); color: var(--c-brand);
 }
-.control-bar .type-tabs { flex: 1; margin-bottom: 0; margin-right: var(--sp-1); }
-.control-bar .period-nav { flex: 0 0 auto; padding: 0; }
-.control-bar .period-title { font-size: var(--fs-body); white-space: nowrap; margin: 0 var(--sp-1); }

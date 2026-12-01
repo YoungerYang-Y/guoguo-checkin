@@ -12,17 +12,12 @@ const app = getApp();
 
 Page({
   data: {
-    // 一级视图：报表 / 对比（原独立「对比」tab 已并入本页）
-    view: 'report',
-    views: [
-      { key: 'report', label: '报表' },
-      { key: 'compare', label: '对比' },
-    ],
+    // C1：一页到底，取消报表/对比双视图切换
     type: 'week',
     types: [
-      { key: 'week', label: '周报' },
-      { key: 'month', label: '月报' },
-      { key: 'year', label: '年报' },
+      { key: 'week', label: '周报', short: '周' },
+      { key: 'month', label: '月报', short: '月' },
+      { key: 'year', label: '年报', short: '年' },
     ],
     anchor: '',
     key: '',
@@ -31,38 +26,29 @@ Page({
     canNext: false,
     report: null,
     focusCard: null,
-    summaryCards: [],
-    // 成员卡片：报表视图与对比视图共用同一份数据，避免两次计算
+    // 样本不足时的进度引导，替代原先满屏 0 与 —
+    progress: { needDays: 0, recorded: 0, minDays: 3, pct: 0, totalDone: 0 },
     memberCards: [],
     dimNames: ['完成率', '连续性', '目标达成', '广度与自主'],
     hasData: false,
-    radarReady: false,
-    sampleNote: '',
     loading: true,
-    hasPrevData: false,
   },
 
   onLoad() { this.setData({ anchor: D.today() }); },
   onShow() {
-    // 报表详情页等可通过 globalData 指定进入对比视图（switchTab 不支持 query 传参）
+    // 报表详情页的"查看对比"改为滚动定位到本页雷达区（原双视图切换已取消）
     if (app.globalData && app.globalData.reportView) {
-      this.setData({ view: app.globalData.reportView });
+      this.setData({ scrollTarget: 'radar' });
       app.globalData.reportView = '';
     }
     this.build();
   },
 
-  // 一级视图切换：切到对比时重绘雷达图（canvas 只在对比视图存在）
-  switchView(e) {
-    const view = e.currentTarget.dataset.view;
-    if (!view || view === this.data.view) return;
-    this.setData({ view }, () => {
-      if (view === 'compare') this.renderRadar();
-    });
-  },
-
+  // 周期类型切换：周/月/年一步到位（一页到底，不再需要视图切换）
   setType(e) {
-    this.setData({ type: e.currentTarget.dataset.key, anchor: D.today(), loading: true }, () => this.build());
+    const key = e.currentTarget.dataset.key;
+    if (!key || key === this.data.type) return;
+    this.setData({ type: key, anchor: D.today(), loading: true }, () => this.build());
   },
 
   build() {
@@ -74,52 +60,61 @@ Page({
     const memberCards = store.getFamily().members.map(m => {
       const r = report.members[m.id] || {};
       const dims = r.dims;
+      const minDays = r.minDays || (type === 'week' ? 3 : (type === 'month' ? 10 : 90));
+      const effectiveDays = r.effectiveDays || 0;
       return {
         id: m.id, name: m.name, color: COLORS[m.id] || COLOR_FALLBACK,
         index: dims ? dims.index : null,
         valid: !!r.valid,
         gap: dims ? dims.gap : null,
         delta: r.delta, trend: r.trend,
-        effectiveDays: r.effectiveDays || 0,
-        minDays: r.minDays || (type === 'week' ? 3 : (type === 'month' ? 10 : 90)),
+        effectiveDays, minDays,
         dims: dims ? [dims.completion, dims.continuity, dims.goal, dims.breadth] : [0, 0, 0, 0],
         advice: r.advice ? r.advice.texts : [],
         low: r.advice && r.advice.low ? r.advice.low.join('、') : '',
-        rank: null,
+        // 横向条形：有数据用指数，样本不足用有效打卡天数占比
+        barPct: r.valid ? (dims ? Math.max(0, Math.min(100, dims.index)) : 0)
+                        : Math.min(100, Math.round(effectiveDays / minDays * 100)),
+        barLabel: r.valid ? (dims ? String(dims.index) : '—') : effectiveDays + '/' + minDays,
       };
     });
 
-    // 指数排行：仅有效样本参与，按指数从高到低
-    const ranked = memberCards.filter(c => c.valid).slice().sort((a, b) => b.index - a.index);
-    ranked.forEach((c, i) => { c.rank = i + 1; });
-
-    const summaryCards = [
-      { label: '完成项总数', value: report.totalDone, unit: '项' },
-      { label: '果果全勤天数', value: report.fullDays, unit: '天' },
-      { label: '补卡比例', value: report.backfillRate, unit: '%' },
-      { label: '有效打卡日', value: report.members.guoguo.effectiveDays, unit: '天' },
-    ];
     const invalid = memberCards.filter(c => !c.valid);
-    // 本期重点：果果指数越高越好（gap = 100 - index）；样本不足则不拿指数误导，退回完成项总数。
+    const hasData = memberCards.some(c => c.valid);
+
+    // 果果样本不足时，结论区改成还差几天出报告
     const gg = memberCards.find(c => c.id === 'guoguo');
+    const ggMin = gg ? gg.minDays : 3;
+    const ggDays = gg ? gg.effectiveDays : 0;
+    const progress = {
+      needDays: Math.max(0, ggMin - ggDays),
+      recorded: ggDays, minDays: ggMin,
+      pct: Math.min(100, Math.round(ggDays / ggMin * 100)),
+      totalDone: report.totalDone,
+    };
+
+    // 有数据时结论区仍显示果果指数（样本不足则由 progress 接管，focusCard 兜底不渲染）
     const focusCard = gg && gg.valid
       ? { value: gg.index, unit: '分', label: '果果本期指数', hint: '完成 ' + report.totalDone + ' 项 · 全勤 ' + report.fullDays + ' 天' }
       : { value: report.totalDone, unit: '项', label: '本期完成项', hint: '样本不足，暂不作指数结论' };
+
     // 当前周期不允许再向后翻
     const curStart = type === 'week' ? D.weekStart(D.today()) : (type === 'month' ? D.monthStart(D.today()) : D.yearStart(D.today()));
     const anchorStart = type === 'week' ? D.weekStart(this.data.anchor) : (type === 'month' ? D.monthStart(this.data.anchor) : D.yearStart(this.data.anchor));
-    const hasData = memberCards.some(c => c.valid);
 
     this.setData({
-      report, memberCards, summaryCards, focusCard, hasData,
+      report, memberCards, focusCard, progress, hasData,
       key: report.key, title: report.title,
       loading: false,
       canNext: anchorStart < curStart,
       canPrev: true,
-      radarReady: false,
-      sampleNote: invalid.length ? '样本不足，暂不作指数结论' : '',
     }, () => {
-      if (this.data.view === 'compare') this.renderRadar();
+      if (hasData) this.renderRadar();
+      // 详情页跳来的对比信号：滚到雷达区，而不是切视图
+      if (this.data.scrollTarget === 'radar' && hasData && wx.pageScrollTo) {
+        this.setData({ scrollTarget: '' });
+        wx.pageScrollTo({ selector: '#radar-section', duration: 300 });
+      }
     });
   },
 
@@ -147,8 +142,9 @@ Page({
     this.setData({ anchor: next, loading: true }, () => this.build());
   },
 
-  // ---- 对比视图：雷达图 ----
+  // ---- 雷达图 ----
   renderRadar() {
+    if (!wx.createSelectorQuery) return; // 测试/非小程序环境无 canvas 查询能力
     const valid = (this.data.memberCards || []).filter(m => m.valid);
     if (!valid.length) return;
     this.drawRadar(valid);
@@ -208,7 +204,6 @@ Page({
         const y = cy + (R + 20) * Math.sin(angle(i)) + 4;
         ctx.fillText(l, x, y);
       });
-      this.setData({ radarReady: true });
     });
   },
 
