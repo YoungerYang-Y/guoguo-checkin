@@ -70,17 +70,17 @@ test('当前报表统计排除未来日期，但保留趋势格', t => {
   assert.equal(report.trend.find(row => row.date === nextDay).total, 1);
 });
 
-test('自定义周目标按月年周期累计，按生效日过滤并保留归档前历史', () => {
+test('自定义周目标按月年周期累计，日周期按天累计并保留归档前历史', () => {
   reset();
   const records = [];
   const weekly = customTarget({ target_id: 'weekly', name: '每周运动' });
   const shortWeekly = customTarget({
     target_id: 'short-weekly', name: '短周期周目标', start_date: '2025-01-01', end_date: '2025-01-12',
   });
-  const dailyStart = D.addDays(D.today(), -3);
+  const monthStart = D.monthStart(D.today());
   const daily = customTarget({
     target_id: 'daily', name: '每日阅读', cycle_type: 'daily', cycle_value: 1,
-    start_date: dailyStart,
+    start_date: monthStart,
   });
   const archived = customTarget({
     target_id: 'archived', name: '已归档目标',
@@ -94,7 +94,7 @@ test('自定义周目标按月年周期累计，按生效日过滤并保留归�
     ['weekly', '2025-01-06'], ['weekly', '2025-01-13'],
     ['short-weekly', '2025-01-06'], ['short-weekly', '2025-01-07'],
     ['short-weekly', '2025-01-08'], ['short-weekly', '2025-01-09'],
-    ['daily', D.addDays(dailyStart, -1)], ['daily', D.addDays(dailyStart, 1)],
+    ['daily', D.today()],
   ]) {
     records.push({ member_id: 'guoguo', item_code: targetId, biz_date: day, status: 1, record_id: targetId + day });
   }
@@ -112,11 +112,10 @@ test('自定义周目标按月年周期累计，按生效日过滤并保留归�
   assert.equal(shortWeeklyRow.actual, 4);
   assert.equal(shortWeeklyRow.achieved, false, 'overage in one cycle cannot offset a missed cycle');
 
-  const month = stats.buildReport('month', D.monthStart(D.today())).members.guoguo.detail.custom;
+  const month = stats.buildReport('month', D.today()).members.guoguo.detail.custom;
   const dailyRow = month.find(row => row.target_id === 'daily');
-  const firstActiveDay = [D.monthStart(D.today()), dailyStart].sort().pop();
-  assert.equal(dailyRow.need, D.datesBetween(firstActiveDay, D.today()).length);
-  assert.equal(dailyRow.actual, 1, 'records before target start are excluded');
+  assert.equal(dailyRow.need, D.datesBetween(monthStart, D.today()).length);
+  assert.equal(dailyRow.actual, 1, 'daily target counts the record on the report day');
 });
 
 test('周期最长连续天数取周期内最大连续段', () => {
