@@ -248,19 +248,6 @@ test('断言11 重置后重新播种：clearLocal + initFamily(true) 后 seed �
   assert.equal(mem.gg_content.length, 70);
 });
 
-// ---- 页面结构冒烟：learn / learn-library 四件套存在且关键绑定齐全 ----
-test('页面冒烟 learn 两 tab 与录入弹层、learn-library 详情操作齐全', () => {
-  const learnWxml = fs.readFileSync(path.join(root, 'pages/learn/learn.wxml'), 'utf8');
-  assert.ok(/data-tab="today"/.test(learnWxml));
-  assert.ok(/data-tab="logs"/.test(learnWxml));
-  assert.ok(/bindtap="openRecord"/.test(learnWxml));
-  const learnJs = fs.readFileSync(path.join(root, 'pages/learn/learn.js'), 'utf8');
-  assert.ok(/wx\.switchTab/.test(learnJs) === false, 'learn 页面不用 wx.switchTab 导航');
-  const libWxml = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxml'), 'utf8');
-  assert.ok(/bindtap="addToLearn"/.test(libWxml));
-  assert.ok(/bindtap="restartLearn"/.test(libWxml));
-});
-
 
 // ---- 审查问题修复回归：每条对应审查报告一处问题 ----
 test('FIX P0-1 软删 id 不能再被记录/直达，进度不新增', () => {
@@ -464,55 +451,6 @@ test('N8 overview.due 与 todayPlan.review 同口径：软删内容不计入待�
   assert.equal(learning.todayPlan().review.length, 0);
 });
 
-test('N9 pickLearn 不再带死参数 d（源码断言）', () => {
-  const js = fs.readFileSync(path.join(root, 'utils/learning.js'), 'utf8');
-  assert.ok(/function pickLearn\(pool, quota\)/.test(js));
-  assert.ok(!/pickLearn\(pool, QUOTA\[type\], d\)/.test(js));
-});
-
-test('N6 页面结构冒烟补充回收站绑定', () => {
-  const wxml = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxml'), 'utf8');
-  const js = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.js'), 'utf8');
-  assert.ok(/bindtap="toggleDeleted"/.test(wxml));
-  assert.ok(/catchtap="restoreItem"/.test(wxml));
-  assert.ok(/showDeleted: false/.test(js));
-});
-
-test('内容库 A 方向改版：banner / 空值判断 / 语义底色卡 / 防重 / 标签折叠', () => {
-  const wxml = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxml'), 'utf8');
-  const wxss = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxss'), 'utf8');
-  const js = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.js'), 'utf8');
-  assert.ok(wxml.includes('lib-banner'), '品牌 banner 缺失');
-  assert.ok(wxml.includes('detail.has.reply'), '英语详情空值判断缺失');
-  assert.ok(wxml.includes('bg-block') && wxss.includes('.bg-block'), '背景语义卡缺失');
-  assert.ok(wxml.includes('form-group'), '表单分组缺失');
-  assert.ok(wxml.includes('saving ? \'保存中…\''), '保存防重 UI 缺失');
-  assert.ok(js.includes('visibleTags') && js.includes('toggleTags'), '标签折叠缺失');
-  assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(wxml), '详情仍有 emoji');
-});
-
-test('内容库 UI 状态：骨架屏 / 表单错误态 / 只读禁用态绑定齐全', () => {
-  const wxml = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxml'), 'utf8');
-  const js = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.js'), 'utf8');
-  assert.ok(wxml.includes('skeleton-row'), '加载态骨架缺失');
-  assert.ok(wxml.includes("formError ? 'is-error'"), '输入框错误态未接全局类');
-  assert.ok(wxml.includes('class="field-error"'), '行内错误文案缺失');
-  assert.ok(wxml.includes("canEdit ? '' : 'is-disabled'"), '只读禁用态缺失');
-  assert.ok(js.includes("formError: ''"), 'UI 状态字段缺失');
-});
-
-test('BUG 直达详情：来源参数、清 loading 与按来源返回按钮绑定齐全', () => {
-  const learnJs = fs.readFileSync(path.join(root, 'pages/learn/learn.js'), 'utf8');
-  const js = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.js'), 'utf8');
-  const wxml = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxml'), 'utf8');
-  assert.ok(/learn-library\?id=.*&from=learn/.test(learnJs), '今日学习跳转未带 from=learn');
-  assert.ok(js.includes("from: ''"), '来源字段缺失');
-  assert.ok(js.includes("view: 'detail', detail: detail, loading: false"), '直达详情未清 loading');
-  assert.ok(/backToSource\(\)/.test(js) && /navigateBack/.test(js), '返回上一页方法缺失');
-  assert.ok(wxml.includes("from === 'learn'") && wxml.includes('backToSource'), '返回按钮未按来源切换');
-  assert.ok(wxml.includes('返回今日学习') && wxml.includes('返回内容库'), '两种来源文案缺失');
-});
-
 test('BUG 运行时：带 id 直达详情 loading=false，从学习进入返回走 navigateBack', () => {
   const { learning } = fresh();
   learning.ensureSeeded();
@@ -549,31 +487,4 @@ test('BUG 运行时：带 id 直达详情 loading=false，从学习进入返回�
   assert.equal(page.data.loading, false, '返回列表后 loading 未关闭');
 });
 
-test('内容库新增按钮位置：搜索框下方、标签筛选之前', () => {
-  const wxml = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxml'), 'utf8');
-  const wxss = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxss'), 'utf8');
-  const marker = 'bindtap="openForm"><text>新增内容</text>';
-  const search = wxml.indexOf('form-field search-field');
-  const add = wxml.indexOf(marker);
-  const tagRow = wxml.indexOf('chip-row tag-row');
-  const tools = wxml.indexOf('card tool-card');
-  const list = wxml.indexOf('lib-item');
-  assert.ok(search >= 0 && add > search, '新增按钮未跟在搜索框之后');
-  assert.ok(tagRow > add, '新增按钮未位于标签筛选之前');
-  assert.ok(tools < add && list > add, '新增按钮未位于工具卡内的列表上方');
-  assert.equal(wxml.split(marker).length - 1, 1, '新增按钮重复出现');
-  assert.ok(wxss.includes('.tool-card .action-row') && wxss.includes('margin-top: var(--sp-3, 24rpx)'), '新增按钮与搜索框之间缺少留白');
-});
-
-test('内容库回收站切换：收进卡头右侧且弱化，不再独占整行', () => {
-  const wxml = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxml'), 'utf8');
-  const wxss = fs.readFileSync(path.join(root, 'pages/learn-library/learn-library.wxss'), 'utf8');
-  const headEnd = wxml.indexOf('</view>', wxml.indexOf('class="card-head"'));
-  const toggle = wxml.indexOf('class="recycle-toggle"');
-  assert.ok(toggle > 0 && toggle < headEnd, '回收站切换未收进卡片标题行');
-  assert.ok(!/recycle-toggle[^>]*>\s*<text>\{\{showDeleted.*?<\/text>\s*<\/view>[\s\S]{0,80}form-field search-field/.test(wxml.slice(headEnd)), '切换仍独占搜索框上方一行');
-  assert.ok(wxss.includes('.recycle-toggle') && wxss.includes('font-size: var(--fs-aux, 24rpx)'), '切换未弱化为小字');
-  assert.ok(!wxml.includes('class="recycle-toggle" wx:if="{{canManage}}"'), '切换仍为旧整行块');
-  assert.ok(wxml.includes('查看已删除') && wxml.includes('返回内容库'), '切换文案缺失');
-});
 

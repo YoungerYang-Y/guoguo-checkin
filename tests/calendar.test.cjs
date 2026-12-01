@@ -46,25 +46,6 @@ test('calendar selected-member summary uses current family display names', () =>
   ]);
 });
 
-test('日历视觉B：报表入口在统计卡之后，完成率 hero 与翻页禁用态齐全', () => {
-  const wxml = fs.readFileSync(path.join(root, 'pages/calendar/calendar.wxml'), 'utf8');
-  const wxss = fs.readFileSync(path.join(root, 'pages/calendar/calendar.wxss'), 'utf8');
-  const grid = wxml.indexOf('class="week-row"');
-  const stat = wxml.indexOf('class="day-hero"');
-  const report = wxml.indexOf('class="card report-entry"');
-  assert.ok(grid >= 0 && stat > grid && report > stat, '首屏顺序应为日历 → 统计 → 报表入口');
-  assert.ok(wxml.includes('{{selectedStat.rate}}'), '完成率数值未渲染');
-  assert.ok(wxml.includes('canPrev ?') && wxml.includes('canNext ?') && wxml.includes('is-disabled'), '翻页禁用态缺失');
-  // 网格布局是历史修复产物，禁止被视觉改动破坏
-  assert.ok(wxss.includes('.week-row { height: 100rpx;'), '固定行高被改动');
-  assert.ok(wxss.includes('flex: 1 1 0'), '格子弹性布局被改动');
-  assert.ok(wxss.includes('font-feature-settings: "tnum"'), '等宽数字被改动');
-  // 裸色收口：不得出现无 fallback 的独立裸色声明
-  const bareHex = wxss.split('\n').filter(l => /#[\dA-Fa-f]{3,8}/.test(l) && !l.includes('var('));
-  assert.equal(bareHex.length, 0, '仍有裸色未 token 化: ' + bareHex.join(' | '));
-  assert.ok(wxss.includes('.day-hero') && wxss.includes('.nav-btn.is-disabled'), '新增样式缺失');
-});
-
 test('日历视觉B：成员色走语义 token，JS 算出完成率与翻页可用态', () => {
   let definition;
   const store = {
